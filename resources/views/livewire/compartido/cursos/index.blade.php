@@ -1,12 +1,11 @@
 @php
     $paletaFria = auth()->user()->hasRole('estudiante');
     $esAdminVista = auth()->user()->hasRole('supervisor');
+    // Ancho y espacio superior: igual para Profesor y Estudiante (su mismo layout nuevo); Supervisor no cambia.
+    $anchoNuevo = ! $esAdminVista;
 
-    $acentosCurso = [
-        ['texto' => 'text-azul-oscuro dark:text-azul-fondo', 'fondo' => 'bg-azul-oscuro/10 dark:bg-azul-oscuro/20'],
-        ['texto' => 'text-azul-fondo dark:text-cielo',       'fondo' => 'bg-azul-fondo/10 dark:bg-azul-fondo/20'],
-        ['texto' => 'text-cielo dark:text-cielo',             'fondo' => 'bg-cielo/10 dark:bg-cielo/20'],
-    ];
+    // Petróleo + mostaza (misma identidad que las tarjetas de Profesor), estable por curso.
+    $paletaCurso = ['var(--p700)', 'var(--mostaza)', 'var(--p700)'];
 
     $codigoCurso = fn (string $nombre) =>
         strtoupper(substr(preg_replace('/[^A-Za-z]/', '', \Illuminate\Support\Str::ascii($nombre)), 0, 3));
@@ -21,29 +20,12 @@
     };
 @endphp
 
-<div class="py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+<div @class(['pb-8' => $anchoNuevo, 'py-8' => ! $anchoNuevo])>
+    <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $anchoNuevo, 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6' => ! $anchoNuevo])>
 
         @if($paletaFria)
         {{-- Encabezado --}}
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <h1 class="text-2xl font-bold {{ $paletaFria ? 'text-texto dark:text-slate-100' : 'text-stone-900 dark:text-stone-100' }}">
-                    Cursos
-                </h1>
-                <p class="text-sm text-slate-500 dark:text-slate-400">
-                    @if(auth()->user()->hasRole('profesor')) Tus cursos como profesor.
-                    @elseif(auth()->user()->hasRole('supervisor')) Todos los cursos de la plataforma.
-                    @else Tus cursos matriculados. @endif
-                </p>
-            </div>
-            @if($puedeCrear)
-            <a href="{{ route('cursos.crear') }}" wire:navigate
-                class="inline-flex items-center gap-2 px-4 py-2 bg-azul-oscuro text-white text-sm font-semibold rounded-lg hover:bg-azul-oscuro/90 transition">
-                + Nuevo curso
-            </a>
-            @endif
-        </div>
+        <x-gestion.encabezado titulo="Cursos" descripcion="Tus cursos matriculados." />
 
         <x-gestion.alertas />
 
@@ -93,13 +75,16 @@
         {{-- =========== Vista Estudiante =========== --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach($cursos as $curso)
-            @php $acento = $acentosCurso[crc32($curso->nombre) % count($acentosCurso)]; @endphp
+            {{-- Alterna por posición en la rejilla (no por curso): mismo criterio que "Mis cursos" de
+                 Profesor, así la grilla siempre se ve variada sin importar cuántos cursos haya. --}}
+            @php $colorCurso = $paletaCurso[$loop->index % count($paletaCurso)]; @endphp
             <a href="{{ route('cursos.show', $curso) }}" wire:navigate wire:key="curso-{{ $curso->id }}"
                 class="block bg-white dark:bg-azul-superficie-oscura rounded-xl border border-celeste dark:border-azul-borde-oscuro overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition">
-                <div class="relative h-32 overflow-hidden flex items-center justify-center {{ $acento['fondo'] }}"
-                    @if($curso->imagen_portada_url) style="background-image:url('{{ $curso->portadaUrl() }}');background-size:cover;background-position:center;" @endif>
-                    @if(!$curso->imagen_portada_url)
-                    <span class="text-4xl font-black tracking-tight {{ $acento['texto'] }} opacity-70 select-none">{{ $codigoCurso($curso->nombre) }}</span>
+                {{-- Banda pastel con el código (petróleo/mostaza, alternado por posición; mismo criterio que las tarjetas de Profesor). --}}
+                <div class="relative h-32 overflow-hidden border-b border-[color:color-mix(in_srgb,var(--c)_30%,#fff)] bg-[color:color-mix(in_srgb,var(--c)_20%,#fff)] px-4 py-3"
+                    style="--c: {{ $colorCurso }};{{ $curso->imagen_portada_url ? " background-image:url('".$curso->portadaUrl()."');background-size:cover;background-position:center;" : '' }}">
+                    @if ($curso->codigo && ! $curso->imagen_portada_url)
+                        <span class="font-mono text-xs font-bold tracking-[0.06em] text-[color:color-mix(in_srgb,var(--c)_70%,#000)]">{{ $curso->codigo }}</span>
                     @endif
                     {{-- Badge estado --}}
                     @if($curso->estado !== 'publicado')

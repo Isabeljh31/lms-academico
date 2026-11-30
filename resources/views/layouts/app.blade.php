@@ -1,5 +1,6 @@
-{{-- Profesor "puro": todas sus pantallas usan su propio layout (diseño editorial, ver PanelProfesorLayout::aplicaA). --}}
-@if (\App\View\Components\PanelProfesorLayout::aplicaA(auth()->user()))
+{{-- Profesor o Estudiante "puros": layout con barra superior (ver PanelProfesorLayout::usaLayoutCompartido).
+     Supervisor y cuentas con más de un rol conservan el layout de barra lateral, sin cambios. --}}
+@if (\App\View\Components\PanelProfesorLayout::usaLayoutCompartido(auth()->user()))
 @include('layouts.panel-profesor')
 @else
 @php

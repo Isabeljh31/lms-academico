@@ -8,8 +8,9 @@
     $colorFrio = ! $esAdminVista;
 @endphp
 
-<div class="py-8">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+<div @class(['pb-8' => $colorFrio, 'py-8' => ! $colorFrio])>
+    {{-- Ancho y espacio superior: igual para Profesor y Estudiante (su mismo layout nuevo); Supervisor no cambia. --}}
+    <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $colorFrio, 'max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6' => ! $colorFrio])>
         <x-gestion.volver :href="route('cursos.show', $tarea->curso)" class="-mb-3" />
         @if (session('estado') && $paletaFria)
             <div class="rounded-lg bg-exito-base/15 text-exito-oscuro px-4 py-3 text-sm font-medium">{{ session('estado') }}</div>

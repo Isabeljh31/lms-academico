@@ -146,8 +146,8 @@ class PanelProfesorTest extends TestCase
         $indicadores = Livewire::actingAs($profesor)->test(Panel::class)->viewData('indicadores');
 
         $this->assertSame(2, $indicadores['cursos']);
-        $this->assertSame(2, $indicadores['estudiantes']);
         $this->assertSame(2, $indicadores['porCalificar']);
+        $this->assertSame(0, $indicadores['estudiantesEnRiesgo']);
         $this->assertNull($indicadores['promedio']);
     }
 
@@ -292,20 +292,35 @@ class PanelProfesorTest extends TestCase
             ->assertSet('cursoPendientes', 0);
     }
 
-    public function test_el_panel_ya_no_muestra_mis_cursos_y_el_indicador_enlaza_a_cursos(): void
+    public function test_el_panel_muestra_mis_cursos_con_promedio_avance_y_el_indicador_enlaza_a_cursos(): void
     {
         $profesor = $this->usuarioConRol('profesor');
         $this->cursoDe($profesor, ['nombre' => 'Biología Marina']);
         $this->cursoDe($profesor, ['nombre' => 'Historia del Perú']);
 
         Livewire::actingAs($profesor)->test(Panel::class)
-            ->assertDontSee('Mis cursos')
-            ->assertDontSee('titulo-mis-cursos', false)
-            ->assertDontSee('Biología Marina')
-            ->assertDontSee('Buscar entre')
-            ->assertViewMissing('misCursos')
+            ->assertSee('Mis cursos')
+            ->assertSee('titulo-mis-cursos', false)
+            ->assertSee('Biología Marina')
+            ->assertSee('Historia del Perú')
             ->assertSee('href="'.route('cursos.index').'"', false)
-            ->assertSee('aria-label="Cursos a cargo: 2. Ver mis cursos"', false);
+            ->assertSee('aria-label="Cursos a cargo: 2. Ver mis cursos"', false)
+            ->assertSee('href="'.route('reportes.dashboard').'"', false)
+            ->assertSee('Ver reporte completo');
+    }
+
+    public function test_mis_cursos_respeta_el_tope_fijo_sin_importar_cuantos_cursos_tenga(): void
+    {
+        $profesor = $this->usuarioConRol('profesor');
+        for ($i = 1; $i <= Panel::MAX_MIS_CURSOS + 3; $i++) {
+            $this->cursoDe($profesor, ['nombre' => "Materia {$i}"]);
+        }
+
+        $componente = Livewire::actingAs($profesor)->test(Panel::class)
+            ->assertSee('Ver los 3 restantes en Reportes');
+
+        $this->assertCount(Panel::MAX_MIS_CURSOS, $componente->viewData('misCursos'));
+        $this->assertSame(3, $componente->viewData('restantesMisCursos'));
     }
 
     public function test_la_ayuda_de_por_calificar_es_un_icono_accesible(): void
@@ -315,8 +330,8 @@ class PanelProfesorTest extends TestCase
 
         Livewire::actingAs($profesor)->test(Panel::class)
             ->assertSee('aria-label="Más información sobre Por calificar"', false)
-            ->assertSee('aria-describedby="ayuda-indicador-2"', false)
-            ->assertSeeInOrder(['id="ayuda-indicador-2"', 'role="tooltip"', 'Cada grupo cuenta como 1.'], false);
+            ->assertSee('aria-describedby="ayuda-indicador-1"', false)
+            ->assertSeeInOrder(['id="ayuda-indicador-1"', 'role="tooltip"', 'Cada grupo cuenta como 1.'], false);
     }
 
     public function test_los_comunicados_urgentes_van_primero_dentro_del_tope(): void
@@ -425,13 +440,14 @@ class PanelProfesorTest extends TestCase
             }
         };
 
-        $crear(1, 1);
+        // "Mis cursos" tiene tope fijo (MAX_MIS_CURSOS): a partir de ahí, más cursos no agregan consultas.
+        $crear(1, Panel::MAX_MIS_CURSOS);
         // La configuración de la plataforma se lee una vez por proceso; se descarta esa primera medición.
         $medir();
-        $conUno = $medir();
-        $crear(2, 25);
+        $conElTope = $medir();
+        $crear(Panel::MAX_MIS_CURSOS + 1, 25);
         $conVeinticinco = $medir();
 
-        $this->assertSame($conUno, $conVeinticinco);
+        $this->assertSame($conElTope, $conVeinticinco);
     }
 }

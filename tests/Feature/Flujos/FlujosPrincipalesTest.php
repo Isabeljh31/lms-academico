@@ -249,7 +249,7 @@ class FlujosPrincipalesTest extends TestCase
         $this->assertDatabaseHas('bitacoras_auditoria', ['tipo_evento' => 'baja_estudiante', 'motivo' => 'Retiro voluntario']);
     }
 
-    // Matriz ERS § 5: matricular = solo Supervisor; dar de baja = Supervisor (todos) y Profesor (propio).
+    // Matricular y dar de baja: solo el Supervisor. El Profesor solo consulta el estado de sus estudiantes.
     public function test_el_profesor_no_puede_matricular(): void
     {
         $escenario = $this->escenario();
@@ -262,25 +262,16 @@ class FlujosPrincipalesTest extends TestCase
         $this->assertFalse($nuevo->estaMatriculadoEn($escenario['curso']));
     }
 
-    public function test_el_profesor_da_de_baja_en_su_propio_curso_con_historial_y_auditoria(): void
+    public function test_el_profesor_no_puede_dar_de_baja_ni_siquiera_en_su_propio_curso(): void
     {
-        Mail::fake();
         $escenario = $this->escenario();
         $inscripcion = $escenario['curso']->inscripciones()->first();
 
         Livewire::actingAs($escenario['profesor'])->test(GestionMatricula::class, ['curso' => $escenario['curso']])
             ->call('confirmarBaja', $inscripcion->id)
-            ->set('motivoBaja', 'Retiro voluntario')
-            ->call('ejecutarBaja')
-            ->assertHasNoErrors();
+            ->assertForbidden();
 
-        $this->assertFalse($inscripcion->fresh()->estaActiva());
-        $this->assertDatabaseHas('inscripciones', ['id' => $inscripcion->id]);
-        $this->assertDatabaseHas('bitacoras_auditoria', [
-            'tipo_evento' => 'baja_estudiante',
-            'ejecutado_por' => $escenario['profesor']->id,
-            'motivo' => 'Retiro voluntario',
-        ]);
+        $this->assertTrue($inscripcion->fresh()->estaActiva());
     }
 
     public function test_el_profesor_no_da_de_baja_en_un_curso_ajeno(): void

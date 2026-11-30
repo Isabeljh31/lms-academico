@@ -18,10 +18,10 @@ use Livewire\WithPagination;
  * confirmación. RF-32: matrículas de API solo se desactivan localmente.
  * RF-33: notificación al estudiante.
  *
- * Matriz de permisos (ERS § 5): matricula solo el Supervisor; dan de baja el
- * Supervisor (todos los cursos) y el Profesor (sus cursos). Una matrícula que
- * llegó por API solo la desactiva el Supervisor (RF-32), porque el sistema
- * externo es la fuente de verdad. En un curso archivado no hay bajas (RNF-14).
+ * Matriz de permisos: matricula y da de baja solo el Supervisor. El Profesor
+ * consulta en solo lectura el estado de sus estudiantes (activo, de baja o sin
+ * acceso); una baja ya hecha se refleja atenuada, sin ninguna acción posible
+ * sobre ese estudiante. En un curso archivado no hay bajas (RNF-14).
  */
 #[Layout('layouts.app')]
 class GestionMatricula extends Component

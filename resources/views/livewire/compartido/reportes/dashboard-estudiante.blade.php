@@ -2,52 +2,49 @@
     $etiquetas = $filas->map(fn ($f) => $f['curso']->nombre)->values();
     $promediosTareas = $filas->map(fn ($f) => $f['promedio_tareas'] ?? 0)->values();
     $promediosQuizzes = $filas->map(fn ($f) => $f['promedio_quizzes'] ?? 0)->values();
+    $avancePromedio = $filas->isNotEmpty() ? round($filas->avg('avance')) : null;
+    $desaprobados = $filas->where('condicion', 'desaprobado')->count();
 @endphp
 
-<div class="py-8">
-    {{-- Ancho de contenedor estandarizado (max-w-6xl) para todas las vistas del estudiante. --}}
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div>
-            <h1 class="text-2xl font-bold text-texto dark:text-slate-100">Mi progreso</h1>
-            <p class="text-sm text-slate-500 dark:text-slate-400">Tus promedios por curso, combinando tareas y quizzes.</p>
-        </div>
+<div class="pb-8">
+    {{-- Mismo ancho (max-w-[1560px]) que las demás pantallas nuevas de Profesor y Estudiante. --}}
+    <div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
+        <x-gestion.encabezado titulo="Mi progreso" descripcion="Tus promedios por curso, combinando tareas y quizzes." />
 
         @if ($filas->isEmpty())
-            <p class="text-slate-500 dark:text-slate-400">Todavía no estás inscrito en ningún curso.</p>
+            <x-gestion.vacio icono="grafico" titulo="Todavía no estás inscrito en ningún curso"
+                descripcion="Cuando te matricules en un curso, aquí verás tu progreso, tus notas y tu avance." />
         @else
-            {{-- Resumen: promedio general combinando todos los cursos inscritos. --}}
-            <div class="bg-white dark:bg-azul-superficie-oscura rounded-xl border border-celeste dark:border-azul-borde-oscuro p-5 flex items-center gap-4">
-                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-azul-oscuro/10 dark:bg-azul-oscuro/20 text-azul-oscuro dark:text-azul-fondo text-xl font-bold">
-                    {{ $promedioGeneral ?? '—' }}
-                </span>
-                <div>
-                    <p class="font-semibold text-texto dark:text-slate-100">Promedio general</p>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">
-                        Promedio de tus notas finales ponderadas por rubros en tus {{ $filas->count() }} {{ $filas->count() === 1 ? 'curso' : 'cursos' }}. Las tareas y quizzes son de práctica y no se suman a la nota final.
-                    </p>
-                </div>
+            <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                <x-gestion.indicador etiqueta="Cursos" :valor="$filas->count()" icono="libro" />
+                <x-gestion.indicador etiqueta="Promedio general" :valor="$promedioGeneral ?? '—'" icono="lista" tono="exito"
+                    detalle="Ponderado por rubros: así se calcula tu nota final." />
+                <x-gestion.indicador etiqueta="Avance promedio" :valor="$avancePromedio !== null ? $avancePromedio.' %' : '—'" icono="grafico" tono="cafe" />
+                <x-gestion.indicador etiqueta="Cursos desaprobados" :valor="$desaprobados" icono="alerta" :tono="$desaprobados > 0 ? 'alerta' : 'exito'"
+                    :detalle="'Nota final por debajo de la mínima aprobatoria ('.$notaMinima.')'" />
             </div>
 
-            <div class="bg-white dark:bg-azul-superficie-oscura rounded-xl border border-celeste dark:border-azul-borde-oscuro shadow-sm dark:shadow-none p-4"
-                wire:ignore
-                x-data="{
-                    init() {
-                        new window.Chart(this.$refs.grafico, {
-                            type: 'bar',
-                            data: {
-                                labels: @js($etiquetas),
-                                datasets: [
-                                    { label: 'Promedio tareas', data: @js($promediosTareas), backgroundColor: '#7FA9C9' },
-                                    { label: 'Promedio quizzes', data: @js($promediosQuizzes), backgroundColor: '#B8B0D8' },
-                                ],
-                            },
-                            options: { responsive: true, scales: { y: { beginAtZero: true, max: 20 } } },
-                        });
-                    },
-                }"
-            >
-                <canvas x-ref="grafico" height="90"></canvas>
-            </div>
+            <x-gestion.tarjeta titulo="Comparativo por curso" descripcion="Promedio de tareas y quizzes de práctica; son de práctica y no se suman a tu nota final.">
+                <div wire:ignore
+                    x-data="{
+                        init() {
+                            new window.Chart(this.$refs.grafico, {
+                                type: 'bar',
+                                data: {
+                                    labels: @js($etiquetas),
+                                    datasets: [
+                                        { label: 'Promedio tareas', data: @js($promediosTareas), backgroundColor: '#174F46' },
+                                        { label: 'Promedio quizzes', data: @js($promediosQuizzes), backgroundColor: '#D69A42' },
+                                    ],
+                                },
+                                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 20 } } },
+                            });
+                        },
+                    }" class="h-64"
+                >
+                    <canvas x-ref="grafico" aria-label="Gráfico comparativo por curso" role="img"></canvas>
+                </div>
+            </x-gestion.tarjeta>
 
             <div class="space-y-3">
                 @foreach ($filas as $fila)

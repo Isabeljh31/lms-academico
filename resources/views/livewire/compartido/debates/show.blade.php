@@ -1,5 +1,7 @@
-<div class="py-8">
-    <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
+@php $anchoNuevo = ! auth()->user()->hasRole('supervisor'); @endphp
+{{-- Ancho y espacio superior: igual para Profesor y Estudiante (su mismo layout nuevo); Supervisor no cambia. --}}
+<div @class(['pb-8' => $anchoNuevo, 'py-8' => ! $anchoNuevo])>
+    <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $anchoNuevo, 'mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8' => ! $anchoNuevo])>
 
         <x-gestion.encabezado :titulo="$debate->titulo" icono="chat" descripcion="Debate de {{ $curso->nombre }}">
             <x-gestion.boton variante="secundario" icono="flecha-izquierda" :href="route('cursos.debates.index', $curso)">Todos los debates</x-gestion.boton>

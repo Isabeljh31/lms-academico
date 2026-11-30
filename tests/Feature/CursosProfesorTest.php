@@ -85,7 +85,7 @@ class CursosProfesorTest extends TestCase
 
         $pantalla = Livewire::actingAs($profesor)->test(ListaCursos::class)
             ->assertViewHas('siguienteClase', fn (?SesionClase $sesion) => $sesion?->titulo === 'Laboratorio de ácidos')
-            ->assertSeeInOrder(['Hola', 'Tu siguiente clase', '08:30', 'Química Orgánica', 'Sesión 1 · jueves 5 de noviembre', 'Ver sesión'])
+            ->assertSeeInOrder(['Mis cursos', '08:30', 'Siguiente clase', 'Química Orgánica', 'Sesión 1', 'jue 5 nov', 'Ver sesión'])
             ->assertSeeInOrder(['Botánica', 'Herbario final', 'en 16 días'])
             ->assertSeeInOrder(['En tu radar', 'Informe de laboratorio', 'Ver calendario completo']);
 
@@ -124,21 +124,25 @@ class CursosProfesorTest extends TestCase
             ->assertSeeInOrder(['Información del curso', 'Mié 14:00-16:00 (LO-305)', 'Presencial', 'Sede Los Olivos', 'Facultad de Ingeniería', 'Miércoles', '14:00–16:00', 'LO-305', $salon->tipo->nombre, '35 plazas']);
     }
 
-    public function test_supervisor_y_estudiante_siguen_con_sus_pantallas_de_siempre(): void
+    public function test_supervisor_y_estudiante_siguen_con_las_pantallas_compartidas_de_cursos(): void
     {
         $escenario = $this->escenario();
 
         foreach (['supervisor', 'estudiante'] as $rol) {
             $this->actingAs($escenario[$rol])->get(route('cursos.index'))
                 ->assertOk()
-                ->assertDontSeeLivewire(ListaCursos::class)
-                ->assertDontSee('Navegación principal');
+                ->assertDontSeeLivewire(ListaCursos::class);
 
             $this->actingAs($escenario[$rol])->get(route('cursos.show', $escenario['curso']))
                 ->assertOk()
                 ->assertDontSeeLivewire(EncabezadoCurso::class)
                 ->assertDontSee('Volver a Cursos');
         }
+
+        // Supervisor conserva la barra lateral de siempre; el Estudiante "puro" ya usa la barra
+        // superior nueva (mismo layout que el Profesor, ver PanelProfesorLayout::usaLayoutCompartido).
+        $this->actingAs($escenario['supervisor'])->get(route('cursos.index'))->assertDontSee('Navegación principal');
+        $this->actingAs($escenario['estudiante'])->get(route('cursos.index'))->assertSee('Navegación principal');
     }
 
     public function test_el_componente_de_la_lista_rechaza_a_estudiantes_y_supervisores(): void
@@ -305,7 +309,7 @@ class CursosProfesorTest extends TestCase
 
         Livewire::actingAs($profesor)->test(ListaCursos::class)
             ->assertViewHas('total', 2)
-            ->assertSeeInOrder(['2', 'Cursos a cargo'])
+            ->assertSeeInOrder(['2', 'Cursos', 'a cargo'])
             ->assertSee('2 cursos activos')
             // Con menos de MIN_CONTROLES cursos tampoco hay pestañas, pero el archivado sigue a un clic.
             ->assertSee('Ver cursos archivados (1)')
@@ -407,7 +411,7 @@ class CursosProfesorTest extends TestCase
         $semana3->lecciones()->create(['titulo' => 'Lectura', 'estado' => 'publicado', 'orden' => 1]);
         $this->assertSame(['semana_siguiente'], $this->tiposParaHacer($profesor, $curso));
         Livewire::actingAs($profesor)->test(ListaCursos::class)
-            ->assertSeeHtml('<b class="font-semibold text-[var(--ink)]">1 curso</b><span> sin contenido para la próxima semana</span>');
+            ->assertSee('Sin contenido la próxima semana (1)');
 
         // Con contenido también en la siguiente, y sin nada más: todo al día.
         $semana4 = Modulo::create(['curso_id' => $curso->id, 'semana' => 4, 'titulo' => 'Semana 4', 'materiales' => []]);
@@ -666,7 +670,6 @@ class CursosProfesorTest extends TestCase
             ->assertSeeLivewire(EncabezadoCurso::class)
             ->assertSeeLivewire(EvaluacionesCurso::class)
             ->assertSee('Navegación principal')
-            ->assertSee('Volver a Cursos')
             ->assertSee('Calificar 1 entrega')
             ->assertSeeInOrder(['Matriculados', '1', 'de 30 cupos', 'Por calificar', '1', 'la más antigua espera'])
             ->assertSee(route('cursos.actividades', $curso), false)

@@ -3,20 +3,9 @@
     $circunferencia = 2 * M_PI * $radio;
     $recorrido = $circunferencia * ($progreso_general / 100);
 
-    // Acentos de curso (rotación estable por nombre): texto + fondo tenue
-    // del mismo color, igual criterio que usa el Figma de referencia
-    // (/DISEñO FIGMA) para las portadas — sin degradado, solo el color de
-    // marca en distinta intensidad.
-    $acentosCurso = [
-        ['texto' => 'text-azul-oscuro dark:text-azul-fondo', 'fondo' => 'bg-azul-oscuro/10 dark:bg-azul-oscuro/20'],
-        ['texto' => 'text-azul-fondo dark:text-cielo', 'fondo' => 'bg-azul-fondo/10 dark:bg-azul-fondo/20'],
-        ['texto' => 'text-cielo dark:text-cielo', 'fondo' => 'bg-cielo/10 dark:bg-cielo/20'],
-    ];
-
-    // Código corto del curso (MAT, HIS, FIS…), solo decorativo, no es un
-    // campo real del modelo. Str::ascii() quita tildes antes de recortar
-    // (p. ej. "Física" -> "FIS", no "Fís" con strtoupper solo).
-    $codigoCurso = fn (string $nombre) => strtoupper(substr(preg_replace('/[^A-Za-z]/', '', \Illuminate\Support\Str::ascii($nombre)), 0, 3));
+    // Petróleo + mostaza (misma identidad que "Mis cursos"), alternado por
+    // posición en la rejilla para que siempre se vea variado.
+    $paletaCurso = ['var(--p700)', 'var(--mostaza)', 'var(--p700)'];
 
     $diasSemana = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
@@ -87,7 +76,7 @@
             </div>
         </div>
         <div class="bg-white dark:bg-azul-superficie-oscura rounded-xl border border-celeste dark:border-azul-borde-oscuro p-4 flex items-center gap-3.5">
-            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cielo/10 dark:bg-cielo/20 text-cielo">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--mostaza)]/15 text-[var(--mostaza-oscura)] dark:bg-[var(--mostaza)]/20 dark:text-[var(--mostaza)]">
                 <x-icono nombre="calendario" class="h-5 w-5" />
             </span>
             <div>
@@ -123,14 +112,15 @@
                         @foreach ($cursos as $fila)
                             @php
                                 $curso = $fila['curso'];
-                                $acento = $acentosCurso[crc32($curso->nombre) % count($acentosCurso)];
+                                // Alterna por posición en la rejilla (no por curso), igual criterio que "Mis cursos".
+                                $colorCurso = $paletaCurso[$loop->index % count($paletaCurso)];
                             @endphp
                             <a href="{{ route('cursos.show', $curso) }}" wire:navigate wire:key="curso-{{ $curso->id }}"
                                 class="block bg-white dark:bg-azul-superficie-oscura rounded-xl border border-celeste dark:border-azul-borde-oscuro overflow-hidden shadow-sm dark:shadow-none hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.97] transition">
-                                <div class="relative h-20 overflow-hidden flex items-center justify-center {{ $acento['fondo'] }}"
-                                    @if ($curso->imagen_portada_url) style="background-image:url('{{ $curso->portadaUrl() }}');background-size:cover;background-position:center;" @endif>
-                                    @if (! $curso->imagen_portada_url)
-                                        <span class="text-3xl font-black tracking-tight {{ $acento['texto'] }} opacity-70 select-none">{{ $codigoCurso($curso->nombre) }}</span>
+                                <div class="relative h-20 overflow-hidden flex items-center border-b border-[color:color-mix(in_srgb,var(--c)_30%,#fff)] bg-[color:color-mix(in_srgb,var(--c)_20%,#fff)] px-4"
+                                    style="--c: {{ $colorCurso }};{{ $curso->imagen_portada_url ? " background-image:url('".$curso->portadaUrl()."');background-size:cover;background-position:center;" : '' }}">
+                                    @if ($curso->codigo && ! $curso->imagen_portada_url)
+                                        <span class="font-mono text-xs font-bold tracking-[0.06em] text-[color:color-mix(in_srgb,var(--c)_70%,#000)]">{{ $curso->codigo }}</span>
                                     @endif
                                 </div>
                                 <div class="p-4">
@@ -139,7 +129,7 @@
                                     <div class="mt-3">
                                         <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
                                             <span>Progreso</span>
-                                            <span class="font-semibold {{ $acento['texto'] }}">{{ $fila['progreso'] }}%</span>
+                                            <span class="font-semibold text-azul-oscuro dark:text-azul-fondo">{{ $fila['progreso'] }}%</span>
                                         </div>
                                         <div class="h-1.5 rounded-full bg-celeste dark:bg-azul-borde-oscuro overflow-hidden">
                                             <div class="h-full rounded-full bg-azul-oscuro dark:bg-azul-fondo" style="width: {{ $fila['progreso'] }}%"></div>

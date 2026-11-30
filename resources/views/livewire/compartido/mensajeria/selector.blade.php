@@ -1,9 +1,15 @@
-<x-gestion.pagina ancho="normal">
+{{-- Profesor y Estudiante comparten el layout y ancho nuevos; Supervisor conserva el suyo. --}}
+@php $anchoNuevo = ! auth()->user()->hasRole('supervisor'); @endphp
+<x-gestion.pagina :ancho="$anchoNuevo ? 'profesor' : 'normal'">
 
-    <div>
-        <h1 class="text-2xl font-bold text-texto dark:text-slate-100">Mensajería</h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Selecciona un curso para ver su mensajería</p>
-    </div>
+    @if ($anchoNuevo)
+        <x-gestion.encabezado titulo="Mensajería" descripcion="Selecciona un curso para ver su mensajería." />
+    @else
+        <div>
+            <h1 class="text-2xl font-bold text-texto dark:text-slate-100">Mensajería</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Selecciona un curso para ver su mensajería</p>
+        </div>
+    @endif
 
     @if($cursos->isEmpty())
         <x-gestion.vacio icono="usuarios" titulo="No tienes cursos todavía"

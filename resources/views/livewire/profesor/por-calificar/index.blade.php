@@ -12,8 +12,8 @@
     $alDia = $totalPorCalificar === 0;
 @endphp
 
-{{-- Contenedor como /cursos: hasta 1480 px de contenido + 40 px por lado, centrado en la ventana. --}}
-<div class="mx-[calc(50%-min(780px,50vw))] flex flex-col px-4 sm:px-6 lg:px-10"
+{{-- Mismo ancho (max-w-[1560px]) que las demás pantallas de Profesor. --}}
+<div class="mx-auto max-w-[1560px] flex flex-col px-4 sm:px-6 lg:px-10"
     x-data="{
         densidad: 'compacta',
         enfocarBuscador(evento) {
@@ -130,17 +130,13 @@
                         @foreach ($cursosLista as $resumenCurso)
                             @php
                                 $cursoLista = $resumenCurso['curso'];
-                                $contieneSeleccion = $seleccionada && $seleccionada['tarea']->curso_id === $cursoLista->id;
-                                $abiertoAlInicio = $contieneSeleccion || $resumenCurso['primera']['urgencia'] === 'alta';
                             @endphp
-                            <div wire:key="curso-lista-{{ $cursoLista->id }}" x-data="{ abierto: @js($abiertoAlInicio) }" class="mt-1.5">
+                            {{-- Todos los cursos empiezan colapsados: el profesor despliega el que quiera ver con la flechita. --}}
+                            <div wire:key="curso-lista-{{ $cursoLista->id }}" x-data="{ abierto: false }"
+                                class="mt-1.5 border-l-[3px] pl-1.5" style="border-left-color: {{ $colorCurso($cursoLista->id) }}">
                                 <button type="button" x-on:click="abierto = ! abierto" x-bind:aria-expanded="abierto" aria-controls="tareas-curso-{{ $cursoLista->id }}"
                                     x-bind:class="abierto && 'bg-[#F4F0E8]'"
                                     class="flex w-full items-center gap-[11px] rounded-xl px-2.5 py-2.5 text-left hover:bg-[#F4F0E8] {{ $enfoque }}">
-                                    <span class="relative grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] border-[1.5px] border-[#E0D8C8] bg-[#F4F0E8] text-xs font-extrabold text-[var(--p900)]" aria-hidden="true">
-                                        {{ $resumenCurso['iniciales'] }}
-                                        <span class="absolute -right-1 -top-1 h-[11px] w-[11px] rounded-full border-2 border-white" style="background-color: {{ $colorCurso($cursoLista->id) }}"></span>
-                                    </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block break-words text-sm font-bold leading-tight text-[var(--p900)]">{{ $cursoLista->nombre }}</span>
                                         <span x-show="abierto" class="text-xs text-[#57524A]">{{ $cursoLista->codigo }}</span>
@@ -155,7 +151,7 @@
                                     <span class="whitespace-nowrap text-[12.5px] text-[#3F3B34]"><b class="text-[15px] text-[var(--p900)]">{{ $resumenCurso['total'] }}</b> por calificar</span>
                                     <x-icono nombre="flecha-abajo" class="h-[14px] w-[14px] shrink-0 text-[#6B6559] transition-transform motion-reduce:transition-none" x-bind:class="abierto && 'rotate-180'" />
                                 </button>
-                                <div id="tareas-curso-{{ $cursoLista->id }}" x-show="abierto" @unless ($abiertoAlInicio) x-cloak @endunless>
+                                <div id="tareas-curso-{{ $cursoLista->id }}" x-show="abierto" x-cloak>
                                     @foreach ($resumenCurso['semanas'] as $semanaLista)
                                         @php $porcentaje = $semanaLista['total'] > 0 ? round($semanaLista['calificadas'] / $semanaLista['total'] * 100) : 0; @endphp
                                         <div wire:key="semana-{{ $cursoLista->id }}-{{ $semanaLista['clave'] }}" class="ml-11 mt-2 pr-2">
@@ -198,8 +194,7 @@
                     @if ($cursosSinPendientes->isNotEmpty())
                         <ul id="cursos-sin-pendientes" x-show="verSinPendientes" x-cloak class="mt-2 flex flex-col gap-1">
                             @foreach ($cursosSinPendientes as $cursoSinPendientes)
-                                <li class="flex items-center gap-2">
-                                    <span class="h-2 w-2 shrink-0 rounded-full" style="background-color: {{ $colorCurso($cursoSinPendientes->id) }}" aria-hidden="true"></span>
+                                <li class="flex items-center gap-2 border-l-[3px] pl-2" style="border-left-color: {{ $colorCurso($cursoSinPendientes->id) }}">
                                     <a href="{{ route('cursos.show', $cursoSinPendientes) }}" wire:navigate class="rounded break-words text-[var(--p900)] hover:underline {{ $enfoque }}">{{ $cursoSinPendientes->nombre }}</a>
                                     <span class="ml-auto whitespace-nowrap text-[var(--p700)]">Al día</span>
                                 </li>
@@ -235,11 +230,7 @@
                         $etiquetaNeutra = 'inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#F4F0E8] px-[9px] py-0.5 text-[11px] font-bold text-[#57524A]';
                         $todoCalificado = $seleccionada['completa'] && ! $incluirCalificadas;
                     @endphp
-                    <header class="mb-3 flex flex-wrap items-center gap-3.5 rounded-[18px] bg-white px-5 py-4 {{ $sombra }}">
-                        <span class="relative grid h-[46px] w-[46px] shrink-0 place-items-center rounded-xl border-[1.5px] border-[#E0D8C8] bg-white font-extrabold text-[var(--p900)]" aria-hidden="true">
-                            {{ \App\Services\Reportes\PanelProfesor::iniciales($tareaSel->curso->nombre) }}
-                            <span class="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white" style="background-color: {{ $colorCurso($tareaSel->curso_id) }}"></span>
-                        </span>
+                    <header class="mb-3 flex flex-wrap items-center gap-3.5 rounded-[18px] border-l-4 bg-white px-5 py-4 {{ $sombra }}" style="border-left-color: {{ $colorCurso($tareaSel->curso_id) }}">
                         <div class="min-w-0 flex-[1_1_18rem]">
                             <p class="break-words text-[11px] font-bold uppercase tracking-[0.09em] text-[#57524A]">{{ collect([$tareaSel->curso->nombre, $tareaSel->curso->codigo, $Index::etiquetaSemana($seleccionada['semana'])])->filter()->join(' · ') }}</p>
                             <h2 class="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xl font-extrabold tracking-[-0.01em] text-[var(--p900)]">

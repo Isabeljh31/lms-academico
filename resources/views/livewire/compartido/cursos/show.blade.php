@@ -1,100 +1,91 @@
 @php
-    // Acento de portada (código + fondo tenue, sin degradado) para el rol
-    // estudiante, elegido de forma estable a partir del nombre del curso —
-    // mismo criterio que el widget "Mis cursos" del panel (ver /DISEñO
-    // FIGMA). El profesor conserva su fondo original sin cambios.
-    $acentosCurso = [
-        ['texto' => 'text-azul-oscuro dark:text-azul-fondo', 'fondo' => 'bg-azul-oscuro/10 dark:bg-azul-oscuro/20'],
-        ['texto' => 'text-azul-fondo dark:text-cielo', 'fondo' => 'bg-azul-fondo/10 dark:bg-azul-fondo/20'],
-        ['texto' => 'text-cielo dark:text-cielo', 'fondo' => 'bg-cielo/10 dark:bg-cielo/20'],
-    ];
-    $acentoCurso = $acentosCurso[crc32($curso->nombre) % count($acentosCurso)];
+    // Petróleo + mostaza (misma identidad que las tarjetas de Profesor), estable por curso.
+    // El profesor conserva su banner original sin cambios.
+    $paletaCurso = ['var(--p700)', 'var(--mostaza)', 'var(--p700)'];
+    $colorCurso = $paletaCurso[crc32($curso->nombre) % count($paletaCurso)];
     // Str::ascii() quita tildes antes de recortar, para que el código quede
     // consistente (p. ej. "Física" -> "FIS", no "Fís" con strtoupper solo).
     $codigoCurso = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', \Illuminate\Support\Str::ascii($curso->nombre)), 0, 3));
 
-    // Estudiante y Profesor comparten la paleta azul; Supervisor conserva su acento cálido.
+    // Estudiante y Profesor comparten la paleta; Supervisor conserva su acento cálido.
     $esAdminVista = auth()->user()->hasRole('supervisor');
+    // Ancho y espacio superior: igual para Profesor y Estudiante (su mismo layout nuevo); Supervisor no cambia.
+    $anchoNuevo = ! $esAdminVista;
     $claseBadgeNeutra = $esAdminVista ? 'bg-arena-medio text-stone-700 dark:bg-stone-700 dark:text-stone-200' : 'bg-celeste text-slate-700 dark:bg-azul-borde-oscuro dark:text-slate-200';
     $claseSemanaConContenido = $esAdminVista ? 'bg-menta-fondo text-menta-oscuro dark:bg-stone-700 dark:text-menta-base' : 'bg-azul-oscuro/10 text-azul-oscuro dark:bg-azul-oscuro/20 dark:text-azul-fondo';
     $claseSemanaVacia = $esAdminVista ? 'border border-dashed border-arena-medio text-stone-400 dark:border-stone-600' : 'border border-dashed border-celeste text-slate-400 dark:border-azul-borde-oscuro';
+    $esEstudianteVista = auth()->user()->hasRole('estudiante');
+    // Sin portada, el nombre va directo dentro de la banda pastel (igual que la tarjeta de
+    // Profesor): sin dejar un bloque vacío encima del título.
+    $bandaConTitulo = $esEstudianteVista && ! $curso->imagen_portada_url;
 @endphp
 
-<div class="py-8">
-    {{-- Ancho de contenedor estandarizado (max-w-6xl) para todas las vistas del estudiante. --}}
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+<div @class(['pb-8' => $anchoNuevo, 'py-8' => ! $anchoNuevo])>
+    <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $anchoNuevo, 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6' => ! $anchoNuevo])>
         @if (session('estado') && auth()->user()->hasRole('estudiante'))
             <div class="rounded-lg bg-exito-base/15 text-exito-oscuro px-4 py-3 text-sm font-medium">{{ session('estado') }}</div>
         @endif
 
         <div class="bg-white rounded-xl border overflow-hidden {{ $esAdminVista ? 'dark:bg-stone-800 border-arena-medio dark:border-stone-700' : 'dark:bg-azul-superficie-oscura border-celeste dark:border-azul-borde-oscuro' }}">
-            <div class="relative h-40 overflow-hidden flex items-center justify-center {{ auth()->user()->hasRole('estudiante') ? $acentoCurso['fondo'] : ($esAdminVista ? 'bg-menta-fondo dark:bg-stone-700' : 'bg-celeste dark:bg-azul-borde-oscuro') }}"
-                @if ($curso->imagen_portada_url) style="background-image:url('{{ $curso->portadaUrl() }}');background-size:cover;background-position:center;" @endif>
-                @if (! $curso->imagen_portada_url && auth()->user()->hasRole('estudiante'))
-                    {{-- Rediseño visual del rol estudiante: código del curso sobre fondo tenue del acento. --}}
-                    <span class="text-5xl font-black tracking-tight {{ $acentoCurso['texto'] }} opacity-70 select-none">{{ $codigoCurso }}</span>
-                @elseif (! $curso->imagen_portada_url)
-                    {{-- Profesor / Supervisor sin portada: código del curso en la paleta de gestión. --}}
-                    <span class="select-none text-4xl font-black tracking-tight {{ $esAdminVista ? 'text-menta-oscuro/60 dark:text-menta-base/60' : 'text-azul-oscuro/60 dark:text-azul-fondo/60' }}">{{ $curso->codigo ?? $codigoCurso }}</span>
-                @endif
-            </div>
+            @if ($bandaConTitulo)
+                {{-- Rediseño estudiante: banda pastel con el código y el nombre dentro (petróleo/mostaza,
+                     estable por curso; mismo criterio que las tarjetas de Profesor), sin dejar un bloque
+                     vacío encima del título. --}}
+                <div class="border-b border-[color:color-mix(in_srgb,var(--c)_30%,#fff)] bg-[color:color-mix(in_srgb,var(--c)_20%,#fff)] px-6 py-4" style="--c: {{ $colorCurso }};">
+                    @if ($curso->codigo)
+                        <p class="mb-0.5 font-mono text-xs font-bold tracking-[0.06em] text-[color:color-mix(in_srgb,var(--c)_70%,#000)]">{{ $curso->codigo }}</p>
+                    @endif
+                    <h1 class="break-words text-2xl font-bold text-[color:color-mix(in_srgb,var(--c)_55%,#000)]">{{ $curso->nombre }}</h1>
+                </div>
+            @else
+                <div class="relative h-40 overflow-hidden flex items-center justify-center {{ $curso->imagen_portada_url ? '' : ($esAdminVista ? 'bg-menta-fondo dark:bg-stone-700' : 'bg-celeste dark:bg-azul-borde-oscuro') }}"
+                    @if ($curso->imagen_portada_url) style="background-image:url('{{ $curso->portadaUrl() }}');background-size:cover;background-position:center;" @endif>
+                    @if (! $curso->imagen_portada_url)
+                        {{-- Profesor / Supervisor sin portada: código del curso en la paleta de gestión. --}}
+                        <span class="select-none text-4xl font-black tracking-tight {{ $esAdminVista ? 'text-menta-oscuro/60 dark:text-menta-base/60' : 'text-azul-oscuro/60 dark:text-azul-fondo/60' }}">{{ $curso->codigo ?? $codigoCurso }}</span>
+                    @endif
+                </div>
+            @endif
             <div class="p-6">
                 <div class="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <h1 class="text-2xl font-bold {{ auth()->user()->hasRole('estudiante') ? 'text-texto dark:text-slate-100' : 'text-stone-900 dark:text-stone-100' }}">{{ $curso->nombre }}</h1>
-                        <p class="text-sm text-slate-500 dark:text-slate-400">Prof. {{ $curso->docentes()->pluck('name')->join(', ') }}
+                    <div class="min-w-0">
+                        @unless ($bandaConTitulo)
+                            <h1 class="text-2xl font-bold {{ $esEstudianteVista ? 'text-texto dark:text-slate-100' : 'text-stone-900 dark:text-stone-100' }}">{{ $curso->nombre }}</h1>
+                        @endunless
+                        <p class="text-sm text-slate-500 dark:text-slate-400 {{ $bandaConTitulo ? 'mt-1' : '' }}">Prof. {{ $curso->docentes()->pluck('name')->join(', ') }}
                         </p>
-                        {{-- ERS RF-22: Badge de estado del curso --}}
-                        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium mt-1
-                            @if($curso->estado === 'publicado') bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400
-                            @elseif($curso->estado === 'borrador') bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300
-                            @elseif($curso->estado === 'despublicado') bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400
-                            @elseif($curso->estado === 'archivado') bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400
-                            @endif" id="badge-estado-curso">
-                            {{ ucfirst($curso->estado) }}
-                        </span>
+                        <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            {{-- ERS RF-22: Badge de estado del curso --}}
+                            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
+                                @if($curso->estado === 'publicado') bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400
+                                @elseif($curso->estado === 'borrador') bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300
+                                @elseif($curso->estado === 'despublicado') bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400
+                                @elseif($curso->estado === 'archivado') bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400
+                                @endif" id="badge-estado-curso">
+                                {{ ucfirst($curso->estado) }}
+                            </span>
+                            @if ($esEstudianteVista && $this->estaInscrito)
+                                <span class="inline-flex items-center gap-1 rounded-full bg-exito-base/15 px-2.5 py-0.5 text-xs font-semibold text-exito-oscuro">
+                                    <x-icono nombre="check-circulo" class="h-3.5 w-3.5" /> Inscrito
+                                </span>
+                            @endif
+                        </div>
                     </div>
 
-                    @if (auth()->user()->hasRole('estudiante'))
+                    @if ($esEstudianteVista)
                     <div class="flex items-center gap-2 flex-wrap">
-                        <a href="{{ route('cursos.tareas.index', $curso) }}" wire:navigate>
-                            <x-secondary-button>Tareas</x-secondary-button>
-                        </a>
+                        <x-gestion.boton variante="secundario" tamano="sm" icono="usuarios" :href="route('cursos.mensajeria', $curso)">Mensajería</x-gestion.boton>
+                        <x-gestion.boton variante="secundario" tamano="sm" icono="chat" :href="route('cursos.debates.index', $curso)">Debates</x-gestion.boton>
 
-                        <a href="{{ route('cursos.quizzes.index', $curso) }}" wire:navigate>
-                            <x-secondary-button>Quizzes</x-secondary-button>
-                        </a>
-
-                        <a href="{{ route('cursos.mensajeria', $curso) }}" wire:navigate>
-                            <x-secondary-button>Mensajería</x-secondary-button>
-                        </a>
-
-                        <a href="{{ route('cursos.debates.index', $curso) }}" wire:navigate>
-                            <x-secondary-button>Debates</x-secondary-button>
-                        </a>
-
-                        @if (auth()->user()->hasRole('estudiante'))
-                            @if ($this->estaInscrito)
-                                <span class="inline-flex items-center px-3 py-1.5 rounded-md text-sm font-semibold bg-celeste/50 text-azul-oscuro">
-                                    Ya estás inscrito
-                                </span>
-                                {{-- ERS RF-59: el estudiante accede a su boleta de notas --}}
-                                <a href="{{ route('cursos.boleta', $curso) }}" wire:navigate>
-                                    <x-secondary-button class="border-azul-oscuro text-azul-oscuro dark:text-azul-fondo hover:bg-celeste/40">
-                                        <x-icono nombre="tarea" class="w-4 h-4 mr-1.5 inline" /> Mi Boleta
-                                    </x-secondary-button>
-                                </a>
-                                {{-- ERS RF-72: historial de asistencia del estudiante --}}
-                                @if ($curso->usa_asistencia)
-                                    <a href="{{ route('cursos.mi-asistencia', $curso) }}" wire:navigate>
-                                        <x-secondary-button class="border-azul-oscuro text-azul-oscuro dark:text-azul-fondo hover:bg-celeste/40">
-                                            <x-icono nombre="calendario" class="w-4 h-4 mr-1.5 inline" /> Mi Asistencia
-                                        </x-secondary-button>
-                                    </a>
-                                @endif
-                            @else
-                                <x-primary-button wire:click="inscribirme">Inscribirme</x-primary-button>
+                        @if ($this->estaInscrito)
+                            {{-- ERS RF-59: el estudiante accede a su boleta de notas --}}
+                            <x-gestion.boton variante="secundario" tamano="sm" icono="tarea" :href="route('cursos.boleta', $curso)">Mi boleta</x-gestion.boton>
+                            {{-- ERS RF-72: historial de asistencia del estudiante --}}
+                            @if ($curso->usa_asistencia)
+                                <x-gestion.boton variante="secundario" tamano="sm" icono="calendario" :href="route('cursos.mi-asistencia', $curso)">Mi asistencia</x-gestion.boton>
                             @endif
+                        @else
+                            <x-gestion.boton tamano="sm" wire:click="inscribirme">Inscribirme</x-gestion.boton>
                         @endif
                     </div>
                     @else
@@ -130,9 +121,47 @@
                 </div>
 
                 @if ($curso->descripcion)
-                    <p class="mt-4 {{ auth()->user()->hasRole('estudiante') ? 'text-slate-600 dark:text-slate-300' : 'text-stone-600 dark:text-stone-300' }}">{{ $curso->descripcion }}</p>
+                    {{-- "Ver más" solo aparece si el texto realmente se corta (se detecta comparando el
+                         alto real del párrafo contra el de 3 líneas recortadas). --}}
+                    <div class="mt-4" x-data="{ expandido: false, recortado: false }"
+                        x-init="$nextTick(() => { recortado = $refs.descripcionCurso.scrollHeight > $refs.descripcionCurso.clientHeight + 1 })">
+                        <p x-ref="descripcionCurso" :class="expandido ? '' : 'line-clamp-3'"
+                            class="{{ $esEstudianteVista ? 'text-slate-600 dark:text-slate-300' : 'text-stone-600 dark:text-stone-300' }}">{{ $curso->descripcion }}</p>
+                        <button type="button" x-show="recortado" x-cloak x-on:click="expandido = ! expandido"
+                            class="mt-1 text-xs font-semibold hover:underline {{ $esEstudianteVista ? 'text-azul-oscuro dark:text-azul-fondo' : 'text-menta-oscuro dark:text-menta-base' }}"
+                            x-text="expandido ? 'Ver menos' : 'Ver más...'"></button>
+                    </div>
                 @endif
             </div>
+
+            @if ($esEstudianteVista)
+                @php
+                    $modalidadCurso = $curso->modalidad ? ucfirst($curso->modalidad) : null;
+                    $horarioCurso = $curso->horarioResumen() ?? ($curso->modalidad === 'virtual' ? 'Asíncrono' : null);
+                    $proximaClase = $curso->sesionesClase()->where('fecha', '>=', now())->orderBy('fecha')->with('salon')->first();
+                    $aulaClase = $proximaClase
+                        ? ($proximaClase->salon ? 'Salón '.$proximaClase->salon->codigo : (($aula = \App\Services\Reportes\AsistenciaProfesor::aula($proximaClase)) ? 'Aula '.$aula : null))
+                        : null;
+                @endphp
+                {{-- Datos prácticos para el estudiante: modalidad, horario y cuándo es su próxima clase. --}}
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-celeste px-6 py-3.5 text-[13.5px] text-slate-600 dark:border-azul-borde-oscuro dark:text-slate-300">
+                    @if ($modalidadCurso)
+                        <span class="flex items-center gap-[7px]"><x-icono nombre="inicio" class="h-[15px] w-[15px] shrink-0 text-azul-oscuro dark:text-azul-fondo" />{{ $modalidadCurso }}</span>
+                    @endif
+                    @if ($horarioCurso)
+                        <span class="flex items-center gap-[7px]"><x-icono nombre="reloj" class="h-[15px] w-[15px] shrink-0 text-azul-oscuro dark:text-azul-fondo" />{{ $horarioCurso }}</span>
+                    @endif
+                    @if ($proximaClase)
+                        <span class="flex items-center gap-[7px] font-semibold text-[var(--mostaza-oscura)] dark:text-[var(--mostaza)]">
+                            <x-icono nombre="calendario" class="h-[15px] w-[15px] shrink-0" />
+                            Próxima clase: {{ \App\Services\Reportes\DetalleCursoProfesor::fechaCorta($proximaClase->fecha) }} · {{ $proximaClase->fecha->format('H:i') }}
+                            @if ($aulaClase) · {{ $aulaClase }} @endif
+                        </span>
+                    @else
+                        <span class="flex items-center gap-[7px] text-slate-400 dark:text-slate-500"><x-icono nombre="calendario" class="h-[15px] w-[15px] shrink-0" />Sin próximas clases programadas</span>
+                    @endif
+                </div>
+            @endif
         </div>
 
         @if ($esAdminVista)

@@ -1,47 +1,25 @@
-<div class="py-8 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-6">
+<div class="pb-8">
+<div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
 
-    {{-- Encabezado --}}
-    <div>
-        <h1 class="text-2xl font-bold text-texto dark:text-slate-100 flex items-center gap-2">
-            <x-icono nombre="lista" class="h-6 w-6" /> Mis Calificaciones
-        </h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Nota final de cada curso y, si lo abres, el detalle de tareas y quizzes calificados.
-        </p>
-    </div>
+    <x-gestion.encabezado titulo="Mis calificaciones" descripcion="Nota final de cada curso y, si lo abres, el detalle de tareas y quizzes calificados." />
 
     @if($filas->isEmpty())
-    <div class="bg-white dark:bg-azul-superficie-oscura rounded-2xl border border-celeste dark:border-azul-borde-oscuro p-8 text-center">
-        <p class="text-sm text-slate-500 dark:text-slate-400">Todavía no estás matriculado en ningún curso.</p>
-    </div>
+        <x-gestion.vacio icono="lista" titulo="Todavía no estás matriculado en ningún curso."
+            descripcion="Cuando te matricules en un curso, aquí verás tus calificaciones." />
     @else
 
     {{-- Tarjetas de resumen --}}
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="bg-white dark:bg-azul-superficie-oscura rounded-2xl border border-celeste dark:border-azul-borde-oscuro p-4">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Promedio general</p>
-            <p class="text-2xl font-black text-azul-oscuro dark:text-cielo mt-1">
-                {{ $promedioGeneral !== null ? number_format($promedioGeneral, 1) : '—' }}
-            </p>
-        </div>
-        <div class="bg-white dark:bg-azul-superficie-oscura rounded-2xl border border-celeste dark:border-azul-borde-oscuro p-4">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Aprobados</p>
-            <p class="text-2xl font-black text-green-600 dark:text-green-400 mt-1">{{ $totalAprobados }}</p>
-        </div>
-        <div class="bg-white dark:bg-azul-superficie-oscura rounded-2xl border border-celeste dark:border-azul-borde-oscuro p-4">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Desaprobados</p>
-            <p class="text-2xl font-black text-red-600 dark:text-red-400 mt-1">{{ $totalDesaprobados }}</p>
-        </div>
-        <div class="bg-white dark:bg-azul-superficie-oscura rounded-2xl border border-celeste dark:border-azul-borde-oscuro p-4">
-            <p class="text-xs text-slate-500 dark:text-slate-400">En curso</p>
-            <p class="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">{{ $totalEnCurso }}</p>
-        </div>
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <x-gestion.indicador etiqueta="Promedio general" :valor="$promedioGeneral !== null ? number_format($promedioGeneral, 1) : '—'" icono="lista" />
+        <x-gestion.indicador etiqueta="Aprobados" :valor="$totalAprobados" icono="check-circulo" tono="exito" />
+        <x-gestion.indicador etiqueta="Desaprobados" :valor="$totalDesaprobados" icono="cerrar" :tono="$totalDesaprobados > 0 ? 'alerta' : 'exito'" />
+        <x-gestion.indicador etiqueta="En curso" :valor="$totalEnCurso" icono="reloj" tono="cafe" />
     </div>
 
     {{-- Listado por curso: nota final siempre visible, detalle de tareas/quizzes colapsable --}}
     <div class="space-y-3">
         @foreach($filas as $f)
-        <div class="bg-white dark:bg-azul-superficie-oscura rounded-2xl border border-celeste dark:border-azul-borde-oscuro shadow-sm overflow-hidden"
+        <div class="bg-white dark:bg-azul-superficie-oscura rounded-xl border border-celeste dark:border-azul-borde-oscuro shadow-sm dark:shadow-none overflow-hidden"
             wire:key="curso-{{ $f['curso']->id }}" x-data="{ abierto: false }">
             <button type="button" @click="abierto = ! abierto" class="w-full flex items-center justify-between gap-4 p-5 text-left">
                 <div class="flex items-center gap-4 min-w-0">
@@ -86,7 +64,7 @@
                     </div>
 
                     <a href="{{ route('cursos.boleta', $f['curso']) }}" @click.stop
-                        class="inline-flex items-center gap-1 text-azul-oscuro dark:text-cielo text-xs font-semibold hover:underline">
+                        class="inline-flex items-center gap-1 text-azul-oscuro dark:text-azul-fondo text-xs font-semibold hover:underline">
                         Ver boleta <x-icono nombre="flecha-derecha" class="h-3 w-3" />
                     </a>
                 </div>
@@ -135,4 +113,5 @@
         Nota mínima aprobatoria: {{ $notaMinima }} / 20. "En curso" significa que aún faltan rubros por calificar.
     </p>
     @endif
+</div>
 </div>

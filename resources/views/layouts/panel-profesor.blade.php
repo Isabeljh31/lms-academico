@@ -1,6 +1,6 @@
 @php
     // Layout de Profesor y Estudiante "puros" (layouts/app.blade.php se usa para el resto, ver
-    // PanelProfesorLayout::aplicaA). Diseño LearnUp: fondo arena, barra superior con el logo en
+    // PanelProfesorLayout::usaLayoutCompartido). Diseño LearnUp: fondo arena, barra superior con el logo en
     // Plus Jakarta Sans, navegación en píldoras y el menú de usuario a la derecha.
     $usuario = auth()->user();
     $esProfesor = $usuario->hasRole('profesor');
@@ -19,6 +19,7 @@
         ['ruta' => 'cursos.index', 'activa' => ['cursos.*', 'tareas.*', 'quizzes.*', 'debates.*', 'asistencia.*', 'docente.asistencia.*'], 'etiqueta' => 'Mis cursos'],
         ...($esProfesor ? [['ruta' => 'docente.por-calificar', 'etiqueta' => 'Por calificar', 'contador' => $porCalificar]] : []),
         ['ruta' => 'evento-calendario.index', 'etiqueta' => 'Calendario'],
+        ...($esProfesor ? [] : [['ruta' => 'comunicados.index', 'etiqueta' => 'Comunicados']]),
         ['ruta' => 'mensajeria.selector', 'activa' => ['mensajeria.*'], 'etiqueta' => 'Mensajería'],
         ...($esProfesor ? [] : [['ruta' => 'mis-calificaciones', 'etiqueta' => 'Mis calificaciones']]),
         ['ruta' => 'reportes.dashboard', 'activa' => ['reportes.*'], 'etiqueta' => 'Reportes'],
@@ -27,7 +28,7 @@
             : ['ruta' => 'bot.propuestas', 'activa' => ['bot.*'], 'etiqueta' => 'Propuestas del bot'],
     ];
 
-    $pildora = "relative inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-[13.5px] font-medium transition-colors motion-reduce:transition-none {$enfoque}";
+    $pildora = "relative inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-[15px] font-medium transition-colors motion-reduce:transition-none {$enfoque}";
     $pildoraActiva = 'bg-[var(--lime)] text-[var(--p700)]';
     $pildoraInactiva = 'text-[var(--ink)]/70 hover:bg-white/60 hover:text-[var(--ink)]';
     $opcionMenu = "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium text-[var(--ink)] transition hover:bg-[var(--mint)] motion-reduce:transition-none {$enfoque} focus-visible:ring-offset-0";
@@ -95,6 +96,7 @@
                                     x-on:profile-updated.window="if ($event.detail.name) nombre = $event.detail.name.trim().split(/\s+/)[0]">{{ $primerNombre }}</span>
                                 <span class="block text-[11.5px] text-[var(--muted)]">{{ $esProfesor ? 'Profesor' : 'Estudiante' }}</span>
                             </span>
+                            <x-icono nombre="flecha-abajo" class="h-4 w-4 shrink-0 text-[var(--muted)] transition-transform duration-200" x-bind:class="{ 'rotate-180': abierto }" />
                         </button>
                         <div id="menu-usuario" x-show="abierto" x-cloak x-transition.opacity.duration.150ms
                             class="absolute right-0 top-full z-40 mt-2 w-60 rounded-xl border border-[var(--sec2)] bg-white p-1.5 shadow-xl shadow-black/10">
@@ -109,8 +111,8 @@
                             </a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit" class="{{ $opcionMenu }}">
-                                    <x-icono nombre="flecha-derecha" class="h-[18px] w-[18px] shrink-0 text-[var(--muted)]" />
+                                <button type="submit" class="{{ $opcionMenu }} text-[var(--err700)] hover:bg-[var(--err100)]">
+                                    <x-icono nombre="flecha-derecha" class="h-[18px] w-[18px] shrink-0 text-[var(--err700)]" />
                                     Cerrar sesión
                                 </button>
                             </form>

@@ -103,7 +103,6 @@ class DetalleCursoProfesorTest extends TestCase
     {
         $this->actingAs($this->profesor)->get(route('cursos.show', $this->curso))
             ->assertOk()
-            ->assertSee('Volver a Cursos')
             ->assertSee('QUI-210')
             ->assertSee('Calificar 2 entregas')
             ->assertSee(route('docente.por-calificar', ['curso' => $this->curso->id]), false)

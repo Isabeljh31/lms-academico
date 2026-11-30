@@ -19,7 +19,7 @@
             <div>
                 @if ($titulo)
                     {{-- Profesor y Supervisor: título en serif (tema editorial), un poco más grande. --}}
-                    <h2 class="{{ $esAdmin || \App\View\Components\PanelProfesorLayout::aplicaA(auth()->user()) ?'text-[22px] leading-tight' : 'text-base' }} font-semibold {{ $textoTitulo }}">{{ $titulo }}</h2>
+                    <h2 class="{{ $esAdmin || \App\View\Components\PanelProfesorLayout::usaLayoutCompartido(auth()->user()) ?'text-[22px] leading-tight' : 'text-base' }} font-semibold {{ $textoTitulo }}">{{ $titulo }}</h2>
                 @endif
                 @if ($descripcion)
                     <p class="text-xs {{ $textoDesc }}">{{ $descripcion }}</p>

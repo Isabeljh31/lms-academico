@@ -2,10 +2,12 @@
 
 namespace App\Livewire\Profesor;
 
+use App\Models\Curso;
 use App\Services\Calendario\ColoresCursos;
 use App\Services\Calendario\SeccionesProfesor;
 use App\Services\Evaluacion\CalculadoraNotas;
 use App\Services\Reportes\PanelProfesor;
+use App\Services\Reportes\ProgresoAcademicoService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Component;
@@ -30,6 +32,13 @@ class Panel extends Component
 
     /** Con más cursos que esto, los chips de curso pasan a un desplegable. */
     public const MAX_CHIPS_CURSO = 4;
+
+    /**
+     * Cursos con resumen académico en "Mis cursos" (promedio, avance y
+     * riesgo): tope fijo para que las consultas de CalculadoraNotas no crezcan
+     * con la cantidad de cursos. El resto se ve completo en Reportes.
+     */
+    public const MAX_MIS_CURSOS = 8;
 
     /** Curso elegido en "Para hacer ahora" (0 = todos). */
     public int $cursoPendientes = 0;
@@ -64,7 +73,7 @@ class Panel extends Component
         }
     }
 
-    public function render(PanelProfesor $panel, CalculadoraNotas $calculadora, ColoresCursos $colores): View
+    public function render(PanelProfesor $panel, CalculadoraNotas $calculadora, ColoresCursos $colores, ProgresoAcademicoService $progreso): View
     {
         $profesor = auth()->user();
         $cursos = $panel->cursos($profesor);
@@ -80,7 +89,23 @@ class Panel extends Component
         $pendientesPorCurso = $actividades->groupBy('curso_id')->map(fn (Collection $filas) => $filas->sum('pendientes'));
         $quizzes = $panel->quizzesVisibles(collect($cursoIds));
         $semanas = $panel->semanasConLecciones(collect($cursoIds));
-        $promedios = $panel->promediosPorCurso($cursos);
+
+        // Mismo resumen académico que Reportes (promedio, avance y bajo rendimiento), curso por curso,
+        // con tope fijo (MAX_MIS_CURSOS) para que la cantidad de consultas no crezca con los cursos.
+        $cursosConResumen = $cursos->take(self::MAX_MIS_CURSOS);
+        $resumenesPorCurso = $cursosConResumen->mapWithKeys(fn (Curso $curso) => [$curso->id => $progreso->resumenCurso($curso)]);
+        $estudiantesEnRiesgo = $resumenesPorCurso->flatMap(fn (array $r) => $r['bajo_rendimiento'])->pluck('estudiante.id')->unique()->count();
+        $promedioGeneral = $panel->promedioGeneral($resumenesPorCurso->map(fn (array $r) => $r['promedio_final'])->all());
+
+        $misCursos = $cursosConResumen->map(fn (Curso $curso) => [
+            'curso' => $curso,
+            'color' => $colorPorCurso[$curso->id] ?? ColoresCursos::NEUTRO,
+            'inscritos' => $resumenesPorCurso[$curso->id]['inscritos'],
+            'avance' => $resumenesPorCurso[$curso->id]['progreso_promedio'],
+            'promedio' => $resumenesPorCurso[$curso->id]['promedio_final'],
+            'porCalificar' => $resumenesPorCurso[$curso->id]['por_calificar'],
+            'enRiesgo' => $resumenesPorCurso[$curso->id]['bajo_rendimiento']->count(),
+        ]);
 
         return view('livewire.profesor.panel', [
             'profesor' => $profesor,
@@ -88,12 +113,13 @@ class Panel extends Component
             'secciones' => $secciones,
             'colores' => $colorPorCurso,
             'notaMinima' => $calculadora->notaMinima(),
+            'misCursos' => $misCursos,
+            'restantesMisCursos' => max(0, $cursos->count() - self::MAX_MIS_CURSOS),
             'indicadores' => [
                 'cursos' => $cursos->count(),
-                'estudiantes' => (int) $cursos->sum('inscripciones_activas_count'),
                 'porCalificar' => (int) $actividades->sum('pendientes'),
-                'quizzesActivos' => $quizzes->filter->estaAbierto()->count(),
-                'promedio' => $panel->promedioGeneral($promedios),
+                'estudiantesEnRiesgo' => $estudiantesEnRiesgo,
+                'promedio' => $promedioGeneral,
             ],
             'pendientes' => $this->pendientes($actividades, $pendientesPorCurso),
             'proximas' => $this->proximas($panel->proximasFechas($cursos, $quizzes, $semanas)),

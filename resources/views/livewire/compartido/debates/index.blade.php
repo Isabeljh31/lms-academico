@@ -1,7 +1,11 @@
-<div class="py-8">
-    <div class="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
+{{-- Profesor y Estudiante comparten el mismo layout nuevo (ancho, espacio superior y encabezado); Supervisor no cambia. --}}
+@php $esProfesorVista = ! auth()->user()->hasRole('supervisor'); @endphp
+<div @class(['pb-8' => true, 'pt-5' => $esProfesorVista, 'pt-8' => ! $esProfesorVista])>
+    <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $esProfesorVista, 'mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8' => ! $esProfesorVista])>
 
-        <x-gestion.encabezado :volver="route('cursos.show', $curso)" :volver-texto="$curso->nombre" titulo="Debates" icono="chat" descripcion="{{ $curso->nombre }}">
+        {{-- Al Profesor y Estudiante el nombre del curso se muestra como rótulo del título, no como "volver"
+             (ya están dentro); Supervisor conserva el enlace de retroceso. --}}
+        <x-gestion.encabezado :volver="route('cursos.show', $curso)" :volver-texto="$curso->nombre" :curso="$esProfesorVista ? $curso : null" titulo="Debates" :descripcion="$esProfesorVista ? null : $curso->nombre">
             @if ($puedeGestionar)
                 <x-gestion.boton icono="mas" wire:click="abrirNuevo">Nuevo debate</x-gestion.boton>
             @endif

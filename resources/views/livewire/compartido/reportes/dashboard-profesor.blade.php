@@ -6,11 +6,14 @@
     $totalEstudiantes = $filas->sum('inscritos');
     $totalBajo = $filas->sum(fn ($f) => $f['bajo_rendimiento']->count());
     $conNota = $filas->pluck('promedio_final')->filter(fn ($v) => $v !== null);
+    // Colores del gráfico: petróleo + mostaza para el Profesor (paleta LearnUp); el Supervisor conserva su acento propio.
+    [$colorBarra1, $colorBarra2] = $esAdminVista ? ['#3C7A75', '#B2967D'] : ['#174F46', '#D69A42'];
 @endphp
 
-{{-- relative: contiene los sr-only (position: absolute) de la tabla para que no estiren la página. --}}
-<div class="relative py-8">
-    <div class="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
+{{-- relative: contiene los sr-only (position: absolute) de la tabla para que no estiren la página.
+     Para el Profesor, mismo ancho/espacio que Mis cursos y Actividades (~1560 px); Supervisor no cambia. --}}
+<div @class(['relative' => true, 'pb-8' => true, 'pt-8' => $esAdminVista])>
+    <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => ! $esAdminVista, 'mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8' => $esAdminVista])>
 
         <x-gestion.encabezado titulo="Reportes de cursos" icono="grafico"
             :descripcion="auth()->user()->hasRole('supervisor') ? 'Indicadores académicos de todos los cursos.' : 'Indicadores académicos de tus cursos.'" />
@@ -35,8 +38,8 @@
                                 data: {
                                     labels: @js($etiquetas),
                                     datasets: [
-                                        { label: 'Promedio a la fecha (0-20)', data: @js($promedios), backgroundColor: '#3C7A75' },
-                                        { label: 'Avance promedio (%)', data: @js($avances), backgroundColor: '#B2967D' },
+                                        { label: 'Promedio a la fecha (0-20)', data: @js($promedios), backgroundColor: @js($colorBarra1) },
+                                        { label: 'Avance promedio (%)', data: @js($avances), backgroundColor: @js($colorBarra2) },
                                     ],
                                 },
                                 options: { responsive: true, maintainAspectRatio: false },

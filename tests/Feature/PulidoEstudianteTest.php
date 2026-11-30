@@ -62,15 +62,19 @@ class PulidoEstudianteTest extends TestCase
             ->assertSet('abierto', true);
     }
 
-    public function test_curso_sin_portada_muestra_iniciales_en_vez_de_bloque_vacio(): void
+    public function test_curso_sin_portada_muestra_el_nombre_dentro_de_la_banda_pastel_sin_iniciales(): void
     {
         $profesor = User::factory()->create()->assignRole(Rol::Profesor->value);
-        $curso = Curso::factory()->create(['profesor_id' => $profesor->id, 'nombre' => 'Física Aplicada', 'imagen_portada_url' => null]);
+        $curso = Curso::factory()->create(['profesor_id' => $profesor->id, 'nombre' => 'Física Aplicada', 'codigo' => null, 'imagen_portada_url' => null]);
         $estudiante = User::factory()->create()->assignRole(Rol::Estudiante->value);
         $curso->inscripciones()->create(['estudiante_id' => $estudiante->id, 'fecha_inscripcion' => now()]);
 
+        // Sin portada ni código: ya no se calculan ni se muestran iniciales inventadas (mismo criterio
+        // que "Mis cursos" y que el encabezado del Profesor); el nombre va directo dentro de la banda
+        // pastel (petróleo/mostaza), sin dejar un bloque vacío encima del título.
         Livewire::actingAs($estudiante)
             ->test(Show::class, ['curso' => $curso])
-            ->assertSee('FIS'); // código corto de "Física Aplicada" (rediseño guiado por /DISEñO FIGMA)
+            ->assertDontSee('FIS')
+            ->assertSeeInOrder(['style="--c:', 'Física Aplicada'], false);
     }
 }

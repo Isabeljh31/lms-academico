@@ -47,15 +47,14 @@
     $resumenListas = $listas.' de '.$rubros->count().' '.($rubros->count() === 1 ? 'evaluación lista' : 'evaluaciones listas').' · Sobre 20';
 @endphp
 {{-- relative: contiene los textos sr-only (position: absolute) para que no estiren la página fuera de la columna con scroll. --}}
-<div class="relative py-8">
-    <div class="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
-        <x-gestion.volver :href="route('cursos.show', $curso)" :texto="$curso->nombre" class="-mb-3" />
-
+<div class="relative pb-8 pt-5">
+    {{-- Mismo ancho (max-w-[1560px]) que Mis cursos, Por calificar y las demás pantallas dentro de un curso. --}}
+    <div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
         @if ($seccion === 'evaluacion')
-            <x-gestion.encabezado titulo="Evaluación" icono="grafico"
+            <x-gestion.encabezado titulo="Evaluación" :curso="$curso"
                 descripcion="Cómo se calcula la nota final del curso. Los pesos los define el supervisor." />
         @else
-            <x-gestion.encabezado titulo="Actividades" icono="check-circulo"
+            <x-gestion.encabezado titulo="Actividades" :curso="$curso"
                 descripcion="Tareas y quizzes del curso en un solo lugar, y el banco de preguntas para armar tus quizzes.">
                 @if ($editable)
                     {{-- Asistente sin ida al servidor (Alpine): Esc o clic fuera cierra y el foco vuelve al botón; flechas recorren las tarjetas. --}}
@@ -184,7 +183,7 @@
                         class="flex flex-col gap-4 rounded-2xl border border-t-4 border-celeste bg-white p-5 {{ $faltaDefinir ? 'border-t-celeste' : $color['borde'] }}">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0 space-y-2">
-                                <h3 class="font-serif text-[28px] leading-tight text-texto">{{ $rubro->nombre }}</h3>
+                                <h3 class="text-[22px] font-extrabold leading-tight tracking-[-0.01em] text-texto">{{ $rubro->nombre }}</h3>
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="{{ $pildoraDato }} {{ $estado['pildora'] }}">{{ $estado['etiqueta'] }}</span>
                                     @if ($rubro->modo_calculo)

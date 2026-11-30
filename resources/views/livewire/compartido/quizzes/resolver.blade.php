@@ -12,9 +12,9 @@
     $acento = $colorFrio ? 'text-azul-oscuro dark:text-azul-fondo' : 'text-menta-oscuro dark:text-menta-base';
 @endphp
 
-<div class="py-8">
-    {{-- Ancho de contenedor estandarizado (max-w-6xl) para todas las vistas del estudiante. --}}
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+<div @class(['pb-8' => $colorFrio, 'py-8' => ! $colorFrio])>
+    {{-- Ancho y espacio superior: igual para Profesor y Estudiante (su mismo layout nuevo); Supervisor no cambia. --}}
+    <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $colorFrio, 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6' => ! $colorFrio])>
         <div>
             <a href="{{ route('cursos.quizzes.index', $quiz->curso) }}" wire:navigate
                 class="text-sm {{ $acento }} hover:underline">&larr; Quizzes</a>

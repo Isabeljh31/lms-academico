@@ -1,8 +1,15 @@
-<div class="py-8">
-    @php $esAdminVista = auth()->user()->hasRole('supervisor'); @endphp
-    <div class="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
+@php
+    $esAdminVista = auth()->user()->hasRole('supervisor');
+    $esProfesorVista = auth()->user()->hasRole('profesor');
+@endphp
+<div @class(['pb-8' => true, 'pt-5' => $esProfesorVista, 'pt-8' => ! $esProfesorVista])>
+    {{-- Para el Profesor, mismo ancho de página que Actividades/Mis cursos (~1560 px); Estudiante y Supervisor no cambian. --}}
+    <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $esProfesorVista, 'mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8' => ! $esProfesorVista])>
 
-        <x-gestion.encabezado :volver="route('cursos.show', $curso)" :volver-texto="$curso->nombre" titulo="Libro de calificaciones" icono="lista" :descripcion="$curso->nombre.', nota final ponderada por rubros (escala 0 a 20)'">
+        {{-- Al Profesor el nombre del curso se muestra como rótulo del título, no como "volver" (ya está dentro);
+             Supervisor conserva el enlace de retroceso. --}}
+        <x-gestion.encabezado :volver="route('cursos.show', $curso)" :volver-texto="$curso->nombre" :curso="$esProfesorVista ? $curso : null" titulo="Libro de calificaciones"
+            :descripcion="$esProfesorVista ? 'Nota final ponderada por rubros (escala 0 a 20).' : $curso->nombre.', nota final ponderada por rubros (escala 0 a 20)'">
             <x-gestion.boton variante="secundario" icono="descargar" wire:click="exportarExcel">Exportar a Excel</x-gestion.boton>
         </x-gestion.encabezado>
         <x-gestion.pestanas-curso :curso="$curso" activa="libro" />

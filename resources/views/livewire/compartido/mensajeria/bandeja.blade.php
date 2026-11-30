@@ -1,5 +1,14 @@
-<x-gestion.pagina ancho="normal">
-    <x-gestion.volver :href="route('cursos.show', $curso)" :texto="$curso->nombre" class="-mb-3" />
+@php
+    $esProfesorVista = auth()->user()->hasRole('profesor');
+    // Ancho: igual para Profesor y Estudiante (su mismo layout nuevo); Supervisor conserva el suyo.
+    $anchoNuevo = ! auth()->user()->hasRole('supervisor');
+@endphp
+<x-gestion.pagina :ancho="$anchoNuevo ? 'profesor' : 'normal'">
+    {{-- Al Profesor no se le repite el enlace "volver al curso": el título de abajo ya nombra el curso
+         ("Mensajería de {{ $curso->nombre }}"), y ya está dentro de él (barra de pestañas). --}}
+    @unless ($esProfesorVista)
+        <x-gestion.volver :href="route('cursos.show', $curso)" class="-mb-3" />
+    @endunless
 
     <div class="flex items-center justify-between flex-wrap gap-4">
         <div>
@@ -56,13 +65,48 @@
         @if(!$enviarATodos)
         <div>
             <label class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Destinatario *</label>
-            <select wire:model="destinatarioId"
-                class="w-full rounded-lg border border-stone-300 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100 px-3 py-2 text-sm">
-                <option value="">-- Seleccionar persona --</option>
-                @foreach($contactos as $c)
-                <option value="{{ $c->id }}">{{ $c->name }} ({{ $c->email }})</option>
-                @endforeach
-            </select>
+
+            @if ($destinatarioId)
+                @php $elegido = $contactos->firstWhere('id', $destinatarioId); @endphp
+                <div class="flex items-center justify-between gap-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-stone-50 dark:bg-stone-900 px-3 py-2">
+                    <span class="flex items-center gap-2 text-sm text-stone-800 dark:text-stone-100">
+                        {{ $elegido?->name }}
+                        @if ($elegido && $docenteIds->contains($elegido->id))
+                            <span class="inline-flex items-center rounded-full bg-[var(--mostaza)]/20 px-2 py-0.5 text-[11px] font-bold text-[var(--mostaza-oscura)]">Docente</span>
+                        @endif
+                    </span>
+                    <button type="button" wire:click="$set('destinatarioId', null)" class="shrink-0 text-xs font-semibold text-azul-oscuro hover:underline dark:text-azul-fondo">Cambiar</button>
+                </div>
+            @else
+                {{-- Accesos rápidos a los docentes del curso: distinguidos de los compañeros. --}}
+                @if ($docentesDelCurso->isNotEmpty())
+                    <div class="mb-2 flex flex-wrap gap-2">
+                        @foreach ($docentesDelCurso as $docente)
+                            <button type="button" wire:click="seleccionarDestinatario({{ $docente->id }})" wire:key="docente-rapido-{{ $docente->id }}"
+                                class="inline-flex items-center gap-1.5 rounded-full border border-[var(--mostaza)]/50 bg-[var(--mostaza)]/10 px-3 py-1.5 text-xs font-semibold text-[var(--mostaza-oscura)] hover:bg-[var(--mostaza)]/20 transition">
+                                <x-icono nombre="persona" class="h-3.5 w-3.5" /> Escribirle a {{ $docente->name }} <span class="rounded-full bg-[var(--mostaza)]/25 px-1.5 py-px text-[10px]">Docente</span>
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
+
+                <div class="relative">
+                    <input wire:model.live.debounce.300ms="busquedaDestinatario" type="text" placeholder="Busca a un compañero por su nombre..." autocomplete="off"
+                        class="w-full rounded-lg border border-stone-300 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100 px-3 py-2 text-sm">
+                    @if (trim($busquedaDestinatario) !== '')
+                        <div class="absolute left-0 right-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-lg border border-stone-200 bg-white shadow-lg dark:border-stone-700 dark:bg-stone-800">
+                            @forelse ($contactosFiltrados as $c)
+                                <button type="button" wire:click="seleccionarDestinatario({{ $c->id }})" wire:key="contacto-{{ $c->id }}"
+                                    class="flex w-full items-center gap-2 px-4 py-2.5 text-left hover:bg-stone-50 dark:hover:bg-stone-700">
+                                    <span class="min-w-0 truncate text-sm text-stone-800 dark:text-stone-100">{{ $c->name }}</span>
+                                </button>
+                            @empty
+                                <p class="px-4 py-3 text-sm text-stone-400">Sin resultados.</p>
+                            @endforelse
+                        </div>
+                    @endif
+                </div>
+            @endif
             @error('destinatarioId') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
         </div>
         @endif

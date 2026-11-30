@@ -10,7 +10,8 @@
 {{-- relative: los textos sr-only (position: absolute) quedan dentro del banco; sin esto se posicionaban
      respecto de <body>, escapaban de la columna con scroll y estiraban la página (espacio vacío y menú cortado). --}}
 <div @class(['relative', 'py-8' => ! $incrustado])>
-    <div @class(['mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8' => ! $incrustado, 'space-y-5' => $incrustado])>
+    {{-- Mismo ancho de página que Mis cursos y Actividades (~1560 px) cuando se abre como pantalla propia. --}}
+    <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => ! $incrustado, 'space-y-5' => $incrustado])>
 
         @unless ($incrustado)
             <x-gestion.encabezado :volver="route('cursos.show', $curso)" titulo="Banco de preguntas" icono="base-datos"
@@ -158,29 +159,39 @@
                                 <input type="checkbox" wire:model="seleccionadas" value="{{ $item->id }}" id="seleccion-banco-{{ $item->id }}"
                                     class="mt-1 rounded border-celeste text-azul-oscuro focus:ring-azul-oscuro" aria-label="Seleccionar la pregunta {{ \Illuminate\Support\Str::limit($item->pregunta, 60) }}">
                                 <div class="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                    <div class="min-w-0 space-y-2">
-                                        <div class="flex flex-wrap items-center gap-2 text-xs">
-                                            <span class="rounded-full border border-azul-oscuro/30 px-2 py-0.5 font-semibold text-azul-oscuro dark:border-azul-fondo/40 dark:text-azul-fondo">
-                                                <span class="sr-only">Unidad:</span> {{ $item->unidad ?? 'Sin unidad' }}
+                                    {{-- Colapsada por defecto: a simple vista solo el enunciado y sus etiquetas;
+                                         las opciones de respuesta (lo más largo de cada pregunta) se despliegan al tocarla. --}}
+                                    <details class="group min-w-0 flex-1">
+                                        <summary class="flex cursor-pointer list-none items-start gap-2 rounded-lg [&::-webkit-details-marker]:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-azul-oscuro">
+                                            <div class="min-w-0 flex-1 space-y-2">
+                                                <div class="flex flex-wrap items-center gap-2 text-xs">
+                                                    <span class="rounded-full border border-azul-oscuro/30 px-2 py-0.5 font-semibold text-azul-oscuro dark:border-azul-fondo/40 dark:text-azul-fondo">
+                                                        <span class="sr-only">Unidad:</span> {{ $item->unidad ?? 'Sin unidad' }}
+                                                    </span>
+                                                    <span class="rounded-full bg-azul-oscuro/10 px-2 py-0.5 font-semibold text-azul-oscuro dark:bg-azul-oscuro/20 dark:text-azul-fondo"><span class="sr-only">Tema:</span> {{ $item->tema }}</span>
+                                                    <span class="rounded-full bg-celeste px-2 py-0.5 text-slate-700 dark:bg-azul-borde-oscuro dark:text-slate-300">{{ $tipos[$item->tipo] ?? $item->tipo }}</span>
+                                                    @if ($item->puntaje !== null)
+                                                        <span class="text-slate-600 dark:text-slate-300">{{ rtrim(rtrim((string) $item->puntaje, '0'), '.') }} pts</span>
+                                                    @endif
+                                                    @if ($item->dificultad)
+                                                        <span class="text-slate-600 dark:text-slate-300">Dificultad {{ $item->dificultad }}</span>
+                                                    @endif
+                                                    <span @class(['inline-flex items-center gap-1', 'font-medium text-azul-oscuro dark:text-azul-fondo' => $usos > 0, 'text-slate-500 dark:text-slate-400' => $usos === 0])>
+                                                        <x-icono nombre="quiz" class="h-3.5 w-3.5" />
+                                                        {{ $usos === 0 ? 'Sin usar en quizzes' : 'Usada en '.$usos.' '.($usos === 1 ? 'quiz' : 'quizzes') }}
+                                                    </span>
+                                                    <span class="text-slate-600 dark:text-slate-300" title="Respuestas de intentos enviados en los quizzes donde se copió">
+                                                        {{ \App\Services\Evaluacion\EstadisticaFallosBanco::texto($fallo) }}
+                                                    </span>
+                                                </div>
+                                                <p class="whitespace-pre-line font-medium text-texto dark:text-slate-100">{{ $item->pregunta }}</p>
+                                            </div>
+                                            <span class="mt-1 flex shrink-0 items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                                                <span class="hidden sm:inline">Opciones</span>
+                                                <x-icono nombre="flecha-abajo" class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
                                             </span>
-                                            <span class="rounded-full bg-azul-oscuro/10 px-2 py-0.5 font-semibold text-azul-oscuro dark:bg-azul-oscuro/20 dark:text-azul-fondo"><span class="sr-only">Tema:</span> {{ $item->tema }}</span>
-                                            <span class="rounded-full bg-celeste px-2 py-0.5 text-slate-700 dark:bg-azul-borde-oscuro dark:text-slate-300">{{ $tipos[$item->tipo] ?? $item->tipo }}</span>
-                                            @if ($item->puntaje !== null)
-                                                <span class="text-slate-600 dark:text-slate-300">{{ rtrim(rtrim((string) $item->puntaje, '0'), '.') }} pts</span>
-                                            @endif
-                                            @if ($item->dificultad)
-                                                <span class="text-slate-600 dark:text-slate-300">Dificultad {{ $item->dificultad }}</span>
-                                            @endif
-                                            <span @class(['inline-flex items-center gap-1', 'font-medium text-azul-oscuro dark:text-azul-fondo' => $usos > 0, 'text-slate-500 dark:text-slate-400' => $usos === 0])>
-                                                <x-icono nombre="quiz" class="h-3.5 w-3.5" />
-                                                {{ $usos === 0 ? 'Sin usar en quizzes' : 'Usada en '.$usos.' '.($usos === 1 ? 'quiz' : 'quizzes') }}
-                                            </span>
-                                            <span class="text-slate-600 dark:text-slate-300" title="Respuestas de intentos enviados en los quizzes donde se copió">
-                                                {{ \App\Services\Evaluacion\EstadisticaFallosBanco::texto($fallo) }}
-                                            </span>
-                                        </div>
-                                        <p class="whitespace-pre-line font-medium text-texto dark:text-slate-100">{{ $item->pregunta }}</p>
-                                        <ul class="space-y-1 text-sm">
+                                        </summary>
+                                        <ul class="mt-2 space-y-1 text-sm">
                                             @foreach ($item->opciones as $indice => $opcion)
                                                 @php $esCorrecta = in_array($indice, array_map('intval', $item->respuestas_correctas ?? []), true); @endphp
                                                 <li class="flex items-center gap-2 {{ $esCorrecta ? 'font-medium text-exito-oscuro dark:text-green-300' : 'text-slate-600 dark:text-slate-300' }}">
@@ -190,7 +201,7 @@
                                                 </li>
                                             @endforeach
                                         </ul>
-                                    </div>
+                                    </details>
                                     <div class="flex shrink-0 gap-1">
                                         <x-gestion.boton variante="fantasma" tamano="sm" icono="lapiz" wire:click="editar({{ $item->id }})">Editar</x-gestion.boton>
                                         <x-gestion.boton variante="fantasma-peligro" tamano="sm" icono="papelera" wire:click="eliminar({{ $item->id }})"

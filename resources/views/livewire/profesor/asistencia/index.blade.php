@@ -16,11 +16,9 @@
     $paseLista = $vista === 'pase_lista' && $sesionActiva;
 @endphp
 
-{{-- relative: ancestro posicionado para los textos sr-only (radios y buscadores), como en las demás pantallas del profesor. --}}
-<div class="relative mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 sm:px-6 lg:px-8">
-    {{-- Mismo encabezado que las demás pantallas del curso: regreso al curso, título y la barra de pestañas. --}}
-    <x-gestion.volver :href="route('cursos.show', $curso)" :texto="$curso->nombre" class="self-start" />
-
+{{-- relative: ancestro posicionado para los textos sr-only (radios y buscadores), como en las demás pantallas del profesor.
+     Mismo ancho de página que Mis cursos/Actividades (~1560 px). --}}
+<div class="relative mx-auto flex w-full max-w-[1560px] flex-col gap-4 px-4 pb-8 pt-5 sm:px-6 lg:px-10">
     <x-gestion.alertas />
 
     @if ($curso->estaFinalizado())
@@ -34,17 +32,17 @@
         <x-gestion.pestanas-curso :curso="$curso" activa="asistencia" />
         @include('livewire.profesor.asistencia._pase-lista')
     @else
+        {{-- $subtitulo sin el nombre del curso: ya se muestra como rótulo del título (ver x-gestion.encabezado). --}}
         @php
             $totalSemanas = $curso->totalSemanas();
             $subtitulo = collect([
-                $curso->nombre,
                 $totalSemanas === 1 ? '1 semana' : "{$totalSemanas} semanas",
                 $virtual ? null : DetalleCursoProfesor::horario($curso),
                 $virtual ? 'sin asistencia por clase' : 'se pasa lista en cada clase',
             ])->filter()->join(' · ');
         @endphp
 
-        <x-gestion.encabezado titulo="Asistencia" icono="calendario" :descripcion="$subtitulo">
+        <x-gestion.encabezado titulo="Asistencia" :curso="$curso" :descripcion="$subtitulo">
             @if ($this->editable && ! $virtual)
                 <button type="button" wire:click="$set('mostrarFormSesion', true)" class="{{ $botonContorno }} h-8 px-3 text-[12.5px]">
                     <x-icono nombre="mas" class="h-3.5 w-3.5" /> Nueva clase

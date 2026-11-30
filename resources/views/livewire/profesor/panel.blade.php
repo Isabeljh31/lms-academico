@@ -32,7 +32,7 @@
             <div class="min-w-0">
                 <p class="rotulo text-[var(--muted)]">{{ $hoy }}</p>
                 {{-- El saludo se calcula en el navegador (hora local del profesor); el servidor envía "Hola". --}}
-                <h1 class="mt-2 break-words text-[40px] text-texto sm:text-[52px]">
+                <h1 class="mt-2 break-words text-[28px] text-texto sm:text-[34px]">
                     <span x-data="{ saludo: 'Hola' }"
                         x-init="const hora = new Date().getHours(); saludo = hora >= 5 && hora < 12 ? 'Buenos días' : (hora >= 12 && hora < 19 ? 'Buenas tardes' : 'Buenas noches')"
                         x-text="saludo">Hola</span>, <em>{{ \Illuminate\Support\Str::of((string) $profesor->name)->trim()->before(' ')->value() ?: $profesor->name }}</em>.
@@ -43,20 +43,25 @@
         </header>
 
         {{-- Indicadores --}}
-        <div aria-label="Indicadores" role="group" class="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+        <div aria-label="Indicadores" role="group" class="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             @php
                 $indicadores = [
                     ['etiqueta' => 'Cursos a cargo', 'valor' => $indicadores['cursos'], 'detalle' => null,
                         'ruta' => route('cursos.index'), 'aria' => 'Cursos a cargo: '.$indicadores['cursos'].'. Ver mis cursos'],
-                    ['etiqueta' => 'Estudiantes', 'valor' => $indicadores['estudiantes'], 'detalle' => null],
-                    ['etiqueta' => 'Por calificar', 'valor' => $indicadores['porCalificar'], 'detalle' => 'entregas', 'ayuda' => 'Cada grupo cuenta como 1.'],
-                    ['etiqueta' => 'Quizzes activos', 'valor' => $indicadores['quizzesActivos'], 'detalle' => null],
-                    ['etiqueta' => 'Promedio a la fecha', 'valor' => $nota($indicadores['promedio']) ?? 'Sin notas', 'detalle' => $indicadores['promedio'] !== null ? 'sobre 20' : null],
+                    ['etiqueta' => 'Por calificar', 'valor' => $indicadores['porCalificar'], 'detalle' => 'entregas', 'ayuda' => 'Cada grupo cuenta como 1.',
+                        'ruta' => route('docente.por-calificar'), 'aria' => 'Por calificar: '.$indicadores['porCalificar'].' entregas'],
+                    ['etiqueta' => 'Estudiantes en riesgo', 'valor' => $indicadores['estudiantesEnRiesgo'], 'detalle' => null,
+                        'tono' => $indicadores['estudiantesEnRiesgo'] > 0 ? 'alerta' : 'exito',
+                        'ayuda' => 'Nota a la fecha bajo '.$nota($notaMinima).', 2 o más tareas vencidas sin entregar, o avance menor a 50 % al cerrar el curso.',
+                        'ruta' => route('reportes.dashboard'), 'aria' => 'Estudiantes en riesgo: '.$indicadores['estudiantesEnRiesgo']],
+                    ['etiqueta' => 'Promedio a la fecha', 'valor' => $nota($indicadores['promedio']) ?? 'Sin notas', 'detalle' => $indicadores['promedio'] !== null ? 'sobre 20' : null,
+                        'ruta' => route('reportes.dashboard'), 'aria' => 'Promedio a la fecha: '.($nota($indicadores['promedio']) ?? 'sin notas')],
                 ];
             @endphp
             @foreach ($indicadores as $indice => $indicador)
                 @php
-                    $celda = 'relative flex h-full min-w-0 flex-col justify-between gap-2 rounded-xl border border-celeste bg-fondo/60 px-4 py-3.5 '.($indice === 4 ? 'col-span-2 sm:col-span-1' : '');
+                    $tono = $indicador['tono'] ?? null;
+                    $celda = 'relative flex h-full min-w-0 flex-col justify-between gap-2 rounded-xl border px-4 py-3.5 '.($tono === 'alerta' ? 'border-amber-200 bg-amber-50' : 'border-celeste bg-fondo/60');
                     $esEnlace = isset($indicador['ruta']);
                 @endphp
                 @if ($esEnlace)
@@ -80,7 +85,7 @@
                         @endisset
                     </p>
                     <p class="flex flex-wrap items-baseline gap-x-1.5">
-                        <span class="font-serif {{ is_string($indicador['valor']) && ! is_numeric(str_replace(',', '.', $indicador['valor'])) ? 'text-2xl' : 'text-[38px]' }} leading-none text-texto">{{ $indicador['valor'] }}</span>
+                        <span class="font-serif {{ is_string($indicador['valor']) && ! is_numeric(str_replace(',', '.', $indicador['valor'])) ? 'text-2xl' : 'text-[38px]' }} leading-none {{ $tono === 'alerta' ? 'text-amber-700' : 'text-texto' }}">{{ $indicador['valor'] }}</span>
                         @if ($indicador['detalle'])
                             <span class="text-xs text-[var(--muted)]">{{ $indicador['detalle'] }}</span>
                         @endif
@@ -149,7 +154,6 @@
                     @if ($cursoPendientes)
                         @php $cursoElegido = $cursos->firstWhere('id', $cursoPendientes); @endphp
                         <div class="flex items-center gap-3 border-t border-celeste bg-fondo px-5 py-3.5">
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white" style="background-color: {{ $colores[$cursoPendientes] ?? \App\Services\Calendario\ColoresCursos::NEUTRO }}" aria-hidden="true">{{ PanelProfesor::iniciales($cursoElegido->nombre) }}</span>
                             <span class="min-w-0 flex-1">
                                 <b class="text-[15px] font-semibold text-texto">{{ $secciones->nombreVisible($cursoPendientes) }}</b>
                                 <span class="ml-2 text-[13px] text-slate-500">{{ $secciones->codigo($cursoPendientes) }}</span>
@@ -333,4 +337,98 @@
             </aside>
         </div>
     </div>
+
+    {{-- Mis cursos: promedio, avance y pendientes de cada curso, de un vistazo. --}}
+    <section aria-labelledby="titulo-mis-cursos" class="{{ $tarjeta }} overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+            <div class="min-w-0">
+                <h2 id="titulo-mis-cursos" class="{{ $tituloSeccion }}">
+                    <span class="{{ $iconoSeccion }} bg-menta-fondo text-exito-oscuro" aria-hidden="true"><x-icono nombre="grafico" class="h-[18px] w-[18px]" /></span>
+                    Mis cursos
+                </h2>
+                <p class="mt-1 text-[13px] text-slate-500">
+                    Promedio, avance y entregas pendientes de cada curso.
+                    @if ($restantesMisCursos > 0)
+                        Mostrando los primeros {{ $misCursos->count() }}.
+                    @endif
+                </p>
+            </div>
+            <a href="{{ route('reportes.dashboard') }}" wire:navigate class="flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-azul-oscuro hover:underline {{ $enfoque }}">
+                {{ $restantesMisCursos > 0 ? 'Ver los '.$restantesMisCursos.' restantes en Reportes' : 'Ver reporte completo' }}
+                <x-icono nombre="flecha-derecha" class="h-4 w-4" />
+            </a>
+        </div>
+
+        @if ($misCursos->isEmpty())
+            <x-panel-profesor.vacio icono="libro" titulo="Aún no tienes cursos asignados." class="border-t border-celeste px-5 py-4" />
+        @else
+            <div class="border-t border-celeste">
+                {{-- Gráfico comparativo: mismos colores que Reportes. --}}
+                <div class="px-5 py-5">
+                    <p class="rotulo mb-3 text-[11px] text-[var(--muted)]">Promedio y avance por curso</p>
+                    <div wire:ignore
+                        x-data="{
+                            init() {
+                                new window.Chart(this.$refs.grafico, {
+                                    type: 'bar',
+                                    data: {
+                                        labels: @js($misCursos->pluck('curso.nombre')),
+                                        datasets: [
+                                            { label: 'Promedio (0-20)', data: @js($misCursos->pluck('promedio')), backgroundColor: '#174F46', borderRadius: 4, maxBarThickness: 64 },
+                                            { label: 'Avance (%)', data: @js($misCursos->pluck('avance')), backgroundColor: '#D69A42', borderRadius: 4, maxBarThickness: 64 },
+                                        ],
+                                    },
+                                    options: {
+                                        responsive: true,
+                                        maintainAspectRatio: false,
+                                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 13 } } } },
+                                        scales: {
+                                            x: { ticks: { font: { size: 13 } } },
+                                            y: { beginAtZero: true, ticks: { font: { size: 12 } } },
+                                        },
+                                    },
+                                });
+                            },
+                        }" class="h-72 sm:h-80">
+                        <canvas x-ref="grafico" aria-label="Gráfico comparativo de promedio y avance por curso" role="img"></canvas>
+                    </div>
+                </div>
+
+                {{-- Resumen por curso --}}
+                <ul class="divide-y divide-celeste border-t border-celeste">
+                    @foreach ($misCursos as $fila)
+                        <li wire:key="mis-cursos-{{ $fila['curso']->id }}">
+                            <a href="{{ route('cursos.show', $fila['curso']) }}" wire:navigate
+                                class="grid grid-cols-[minmax(0,1fr)_72px_72px_104px] items-center gap-x-5 gap-y-2 border-l-[3px] px-5 py-3.5 transition hover:bg-fondo motion-reduce:transition-none sm:grid-cols-[minmax(0,1fr)_72px_72px_104px_7.5rem] {{ $enfoque }}"
+                                style="border-left-color: {{ $fila['color'] }}">
+                                <div class="col-span-full min-w-0 sm:col-span-1">
+                                    <p class="truncate text-sm font-semibold text-texto">{{ $fila['curso']->nombre }}</p>
+                                    <p class="text-xs text-slate-500">{{ $fila['curso']->codigo }} · {{ $plural($fila['inscritos'], 'estudiante', 'estudiantes') }}</p>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="rotulo text-[10px] text-[var(--muted)]">Avance</span>
+                                    <span class="text-sm font-semibold text-texto">{{ $fila['avance'] }} %</span>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="rotulo text-[10px] text-[var(--muted)]">Promedio</span>
+                                    <span class="text-sm font-semibold {{ $fila['promedio'] !== null && $fila['promedio'] < $notaMinima ? 'text-red-600' : 'text-texto' }}">{{ $nota($fila['promedio']) ?? '—' }}</span>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="rotulo whitespace-nowrap text-[10px] text-[var(--muted)]">Por calificar</span>
+                                    <span class="text-sm font-semibold text-texto">{{ $fila['porCalificar'] }}</span>
+                                </div>
+                                <div class="col-span-full sm:col-span-1 sm:justify-self-end">
+                                    @if ($fila['enRiesgo'] > 0)
+                                        <span class="{{ $pastilla }} bg-amber-100 text-amber-800">{{ $plural($fila['enRiesgo'], 'en riesgo', 'en riesgo') }}</span>
+                                    @else
+                                        <span class="{{ $pastilla }} bg-menta-fondo text-exito-oscuro">Al día</span>
+                                    @endif
+                                </div>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+    </section>
 </div>

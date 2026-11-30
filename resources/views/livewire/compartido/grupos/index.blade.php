@@ -1,6 +1,7 @@
 @php
     $soloLectura = ! $this->editable;
     $esAdminVista = auth()->user()->hasRole('supervisor');
+    $esProfesorVista = auth()->user()->hasRole('profesor');
     $contador = function (int $cantidad) use ($maximo): array {
         if ($maximo === null) {
             return ['texto' => $cantidad === 1 ? '1 integrante' : "{$cantidad} integrantes", 'clase' => 'bg-celeste text-slate-700 dark:bg-azul-borde-oscuro dark:text-slate-200'];
@@ -16,10 +17,14 @@
 
 {{-- relative (solo profesor; la vista se comparte con Supervisor): contiene las etiquetas sr-only (position: absolute)
      de cada grupo; sin esto se posicionaban respecto de <body> y estiraban la página. --}}
-<div @class(['py-8', 'relative' => auth()->user()->hasRole('profesor')])>
-    <div class="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
+<div @class(['pb-8' => true, 'pt-5' => $esProfesorVista, 'pt-8' => ! $esProfesorVista, 'relative' => $esProfesorVista])>
+    {{-- Para el Profesor, mismo ancho de página que Actividades/Mis cursos (~1560 px); Estudiante y Supervisor no cambian. --}}
+    <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $esProfesorVista, 'mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8' => ! $esProfesorVista])>
 
-        <x-gestion.encabezado :volver="route('cursos.show', $curso)" :volver-texto="$curso->nombre" titulo="Grupos" icono="usuarios" :descripcion="$curso->nombre.', organiza a los estudiantes matriculados para los trabajos grupales.'" />
+        {{-- Al Profesor el nombre del curso se muestra como rótulo del título, no como "volver" (ya está dentro);
+             Supervisor conserva el enlace de retroceso. --}}
+        <x-gestion.encabezado :volver="route('cursos.show', $curso)" :volver-texto="$curso->nombre" :curso="$esProfesorVista ? $curso : null" titulo="Grupos"
+            :descripcion="$esProfesorVista ? 'Organiza a los estudiantes matriculados para los trabajos grupales.' : $curso->nombre.', organiza a los estudiantes matriculados para los trabajos grupales.'" />
         <x-gestion.pestanas-curso :curso="$curso" activa="grupos" />
 
         <x-gestion.alertas />

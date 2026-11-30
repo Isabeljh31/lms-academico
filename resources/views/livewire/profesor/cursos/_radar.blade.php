@@ -1,6 +1,11 @@
 {{--
     "En tu radar": tira de una fila con los cierres de los próximos 7 días
     (el siguiente de cada curso, hasta 4). Recibe $resumen, $todosLosCursos y $enfoque.
+
+    Flexbox, no grid de columnas fijas: con 1 solo elemento (el caso más común)
+    una rejilla de 4 columnas iguales lo aprieta a un cuarto del ancho y el
+    texto se parte feo. Con flex-wrap cada elemento toma el ancho que
+    necesita y, si no caben todos, el sobrante baja a su propia línea.
 --}}
 @php
     $limiteRadar = now()->addDays(7)->endOfDay();
@@ -11,37 +16,34 @@
 @endphp
 
 <aside aria-labelledby="titulo-radar"
-    class="grid grid-cols-1 items-center gap-4 rounded-2xl border border-[var(--sec2)] bg-white px-4 py-3 sm:grid-cols-2 lg:grid-cols-[116px_repeat(4,minmax(0,1fr))_auto]">
-    <h2 id="titulo-radar" class="text-[13px] font-extrabold leading-tight text-[var(--p900)] sm:col-span-2 lg:col-span-1">
-        <span class="mb-[3px] block text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--p700)]">Próximos 7 días</span>
+    class="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-[var(--sec2)] bg-white px-5 py-3.5">
+    <h2 id="titulo-radar" class="shrink-0 text-[16px] font-bold leading-tight text-[var(--p900)] lg:border-r lg:border-[var(--sec2)] lg:pr-5">
+        <span class="rotulo mb-0.5 block text-[var(--p700)]">Próximos 7 días</span>
         En tu radar
     </h2>
 
     @if ($radar->isEmpty())
-        <p class="text-[12.5px] text-[var(--muted)] sm:col-span-2 lg:col-span-4 lg:border-l lg:border-[var(--sec2)] lg:pl-4">Nada vence esta semana.</p>
+        <p class="min-w-0 flex-1 text-[12.5px] text-[var(--muted)]">Nada vence esta semana.</p>
     @else
-        <ul class="contents" role="list">
+        <ul class="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-3" role="list">
             @foreach ($radar as $cursoId => $datos)
                 @php $fecha = $datos['cierre']['fecha']; @endphp
-                <li wire:key="radar-{{ $cursoId }}" class="flex min-w-0 items-center gap-2.5 lg:border-l lg:border-[var(--sec2)] lg:pl-4">
-                    <span class="flex h-10 min-w-[38px] shrink-0 flex-col items-center justify-center rounded-[10px] bg-[var(--warn100)] text-[var(--warn800)]">
-                        <span class="text-sm font-extrabold leading-none tabular-nums">{{ $fecha->format('d') }}</span>
-                        <span class="mt-[3px] text-[9px] font-extrabold uppercase tracking-[0.08em]">{{ rtrim($fecha->locale('es')->isoFormat('MMM'), '.') }}</span>
+                <li wire:key="radar-{{ $cursoId }}" class="flex min-w-[180px] max-w-full items-center gap-3 border-l border-[var(--sec2)] pl-4 first:border-l-0 first:pl-0">
+                    <span class="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-[var(--warn100)] text-[var(--warn800)]">
+                        <span class="text-[18px] font-extrabold leading-none tabular-nums">{{ $fecha->format('d') }}</span>
+                        <span class="rotulo mt-0.5 font-bold">{{ rtrim($fecha->locale('es')->isoFormat('MMM'), '.') }}</span>
                     </span>
                     <span class="min-w-0">
-                        <span class="block break-words text-[12.5px] font-bold leading-tight text-[var(--p900)]">{{ $datos['cierre']['titulo'] }}</span>
-                        <span class="block break-words text-[11.5px] text-[var(--muted)]">{{ $todosLosCursos->get($cursoId)?->nombre }}@if ($datos['cierre']['tipo'] !== 'evaluacion') · {{ $fecha->format('H:i') }}@endif</span>
+                        <span class="block truncate text-[15px] font-bold leading-tight text-[var(--p900)]" title="{{ $datos['cierre']['titulo'] }}">{{ $datos['cierre']['titulo'] }}</span>
+                        <span class="block truncate text-[13px] text-[var(--muted)]">{{ $todosLosCursos->get($cursoId)?->nombre }}@if ($datos['cierre']['tipo'] !== 'evaluacion') · {{ $fecha->format('H:i') }}@endif</span>
                     </span>
                 </li>
             @endforeach
-            @for ($vacio = $radar->count(); $vacio < 4; $vacio++)
-                <li class="hidden lg:block" aria-hidden="true"></li>
-            @endfor
         </ul>
     @endif
 
     <a href="{{ route('evento-calendario.index') }}" wire:navigate
-        class="inline-flex items-center gap-1.5 justify-self-start whitespace-nowrap rounded-lg text-[12.5px] font-bold text-[var(--p700)] hover:underline lg:justify-self-end {{ $enfoque }}">
+        class="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg text-[13px] font-bold text-[var(--p700)] hover:underline {{ $enfoque }}">
         Ver calendario completo
         <x-icono nombre="flecha-derecha" class="h-[14px] w-[14px]" />
     </a>

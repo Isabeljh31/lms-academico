@@ -20,7 +20,8 @@ use App\Models\User;
  *   libro de calificaciones, asistencia, grupos). Supervisor (todos) y
  *   Profesor (propios), igual que "Ver reportes de su(s) curso(s)".
  * - calificar: registrar y editar notas. Solo el Profesor del curso.
- * - darDeBaja: Supervisor (todos) y Profesor (propios).
+ * - darDeBaja: solo el Supervisor (decisión de producto: el Profesor solo
+ *   consulta el estado de sus estudiantes, nunca da de baja ni matricula).
  */
 class CursoPolicy
 {
@@ -56,7 +57,7 @@ class CursoPolicy
 
     public function darDeBaja(User $usuario, Curso $curso): bool
     {
-        return $usuario->hasRole('supervisor') || $this->gestionar($usuario, $curso);
+        return $usuario->hasRole('supervisor');
     }
 
     public function gestionar(User $usuario, Curso $curso): bool

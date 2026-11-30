@@ -22,7 +22,8 @@
     $modalidad = $curso->modalidad ? (\App\Services\Reportes\CursosProfesor::MODALIDADES[$curso->modalidad] ?? ucfirst($curso->modalidad)) : null;
 @endphp
 
-<div class="mx-auto flex w-full max-w-[1320px] flex-col gap-4">
+{{-- Mismo ancho de página que Mis cursos/Actividades (~1560 px). --}}
+<div class="mx-auto flex w-full max-w-[1560px] flex-col gap-4">
     <livewire:profesor.cursos.encabezado-curso :curso="$curso" :key="'encabezado-curso-'.$curso->id" />
 
     <x-gestion.alertas />

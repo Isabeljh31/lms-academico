@@ -43,6 +43,11 @@
  * El Supervisor conserva su propio tema (.tema-supervisor) sin cambios.
  */
 .tema-profesor {
+    /* El body sigue con la clase utilitaria "font-sans" (Figtree, la del tema azul viejo);
+       aquí la pisamos para que TODO el texto de Profesor/Estudiante use Plus Jakarta Sans,
+       no solo los h1/h2 (ver regla de abajo). */
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
     --lu-azul-fondo: 233 239 234;   /* #E9EFEA verde suave (hover) */
     --lu-azul-oscuro: 23 79 70;     /* #174F46 petróleo (botones, activo) */
     --lu-celeste: 229 231 235;      /* #E5E7EB borde */

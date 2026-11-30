@@ -8,27 +8,18 @@
     $enlace = 'inline-flex items-center gap-1.5 text-sm font-semibold text-azul-oscuro hover:underline dark:text-azul-fondo';
 @endphp
 
-<div class="py-8">
-    {{-- Ancho de contenedor estandarizado (max-w-6xl) para todas las vistas del estudiante. --}}
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+<div class="pb-8">
+    {{-- Mismo ancho (max-w-[1560px]) que las demás pantallas nuevas de Profesor y Estudiante. --}}
+    <div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
 
         {{-- Encabezado + aclaración de confianza --}}
         <div class="space-y-4">
-            <div class="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <h1 class="text-2xl font-bold text-texto dark:text-slate-100">Propuestas del asistente</h1>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">
-                        @if ($pendientes->isNotEmpty())
-                            Tienes {{ $pendientes->count() }} {{ $pendientes->count() === 1 ? 'propuesta' : 'propuestas' }} por revisar.
-                        @else
-                            No tienes propuestas por revisar.
-                        @endif
-                    </p>
-                </div>
+            <x-gestion.encabezado titulo="Propuestas del asistente"
+                :descripcion="$pendientes->isNotEmpty() ? 'Tienes '.$pendientes->count().' '.($pendientes->count() === 1 ? 'propuesta' : 'propuestas').' por revisar.' : 'No tienes propuestas por revisar.'">
                 <a href="{{ route('evento-calendario.index') }}" wire:navigate class="{{ $enlace }}">
                     <x-icono nombre="calendario" class="h-4 w-4" /> Ir a mi calendario
                 </a>
-            </div>
+            </x-gestion.encabezado>
 
             <div class="flex items-start gap-3 rounded-xl border border-azul-oscuro/15 bg-celeste/70 px-4 py-3 dark:border-azul-borde-oscuro dark:bg-azul-oscuro/20">
                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-azul-oscuro text-white">
@@ -105,12 +96,12 @@
                                     <x-input-error :messages="$errors->get('fechasAjustadas.'.$propuesta->id)" class="mt-1" />
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <x-primary-button type="button" wire:click="aceptar({{ $propuesta->id }})" wire:loading.attr="disabled" wire:target="aceptar({{ $propuesta->id }})" class="gap-1.5">
-                                        <x-icono nombre="check" class="h-4 w-4" /> Aceptar
-                                    </x-primary-button>
-                                    <x-secondary-button wire:click="rechazar({{ $propuesta->id }})" wire:loading.attr="disabled" wire:target="rechazar({{ $propuesta->id }})" class="gap-1.5">
-                                        <x-icono nombre="cerrar" class="h-4 w-4" /> Rechazar
-                                    </x-secondary-button>
+                                    <x-gestion.boton variante="primario" icono="check" wire:click="aceptar({{ $propuesta->id }})" wire:loading.attr="disabled" wire:target="aceptar({{ $propuesta->id }})">
+                                        Aceptar
+                                    </x-gestion.boton>
+                                    <x-gestion.boton variante="fantasma-peligro" icono="cerrar" wire:click="rechazar({{ $propuesta->id }})" wire:loading.attr="disabled" wire:target="rechazar({{ $propuesta->id }})">
+                                        Rechazar
+                                    </x-gestion.boton>
                                     <a href="{{ $t['enlaceCalendario'] }}" wire:navigate class="{{ $enlace }} px-2">
                                         <x-icono nombre="calendario" class="h-4 w-4" /> Ver en calendario
                                     </a>
@@ -134,10 +125,9 @@
                     <p class="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">
                         No tienes propuestas por revisar. Si el asistente detecta una tarea vencida sin entregar, te sugerirá aquí un recordatorio para ponerte al día.
                     </p>
-                    <a href="{{ route('evento-calendario.index') }}" wire:navigate
-                        class="mt-5 inline-flex items-center gap-2 rounded-lg bg-azul-oscuro px-4 py-2 text-sm font-semibold text-white transition hover:bg-azul-oscuro/90">
-                        <x-icono nombre="calendario" class="h-4 w-4" /> Ver mi calendario
-                    </a>
+                    <x-gestion.boton variante="primario" icono="calendario" :href="route('evento-calendario.index')" class="mt-5">
+                        Ver mi calendario
+                    </x-gestion.boton>
                 </div>
             @endforelse
         </section>

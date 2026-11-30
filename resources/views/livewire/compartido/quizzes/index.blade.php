@@ -1,6 +1,7 @@
-<div class="py-8">
-    {{-- Ancho de contenedor estandarizado (max-w-6xl) para todas las vistas del estudiante. --}}
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+@php $anchoNuevo = ! auth()->user()->hasRole('supervisor'); @endphp
+<div @class(['pb-8' => $anchoNuevo, 'py-8' => ! $anchoNuevo])>
+    {{-- Ancho y espacio superior: igual para Profesor y Estudiante (su mismo layout nuevo); Supervisor no cambia. --}}
+    <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $anchoNuevo, 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6' => ! $anchoNuevo])>
         @if ($this->esVistaDocente)
         <x-gestion.encabezado :volver="route('cursos.show', $curso)" titulo="Quizzes" icono="quiz" :descripcion="$curso->nombre.', las notas de quizzes son de práctica y no entran en la nota final ponderada.'">
             @if ($this->puedeGestionar)

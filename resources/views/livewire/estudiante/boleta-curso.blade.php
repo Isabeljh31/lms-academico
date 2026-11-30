@@ -1,4 +1,5 @@
-<div class="py-8 px-4 sm:px-6 lg:px-8 max-w-2xl mx-auto space-y-6 print:py-0 print:max-w-none">
+{{-- Mismo ancho (max-w-[1560px]) que las demás pantallas nuevas de Profesor y Estudiante. --}}
+<div class="pb-8 px-4 sm:px-6 lg:px-10 max-w-[1560px] mx-auto space-y-6 print:py-0 print:max-w-none">
 
     {{-- Encabezado --}}
     <div class="flex items-center justify-between gap-3 print:hidden">
@@ -10,10 +11,11 @@
     </div>
 
     {{-- Tarjeta de boleta --}}
-    <div class="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm overflow-hidden print:shadow-none print:border-0">
+    <div class="bg-white dark:bg-stone-800 rounded-[20px] border border-stone-200 dark:border-stone-700 shadow-[0_1px_2px_rgba(9,59,59,0.06),0_6px_20px_rgba(9,59,59,0.05)] overflow-hidden print:shadow-none print:border-0">
 
-        {{-- Header de la boleta --}}
-        <div class="bg-gradient-to-r from-azul-oscuro to-azul-fondo p-6 text-white print:bg-azul-oscuro">
+        {{-- Header de la boleta: color sólido (el degradado azul-oscuro→azul-fondo dejaba el texto
+             casi invisible, porque bajo .tema-profesor "azul-fondo" es un verde casi blanco). --}}
+        <div class="bg-[var(--p900)] p-6 text-white print:bg-[var(--p900)]">
             <div class="flex items-start justify-between">
                 <div>
                     <h1 class="text-xl font-bold flex items-center gap-2"><x-icono nombre="lista" class="h-5 w-5" /> Boleta de Calificaciones</h1>

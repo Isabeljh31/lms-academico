@@ -1,12 +1,19 @@
-<div class="py-8">
+@php
+    $esAdminVista = auth()->user()->hasRole('supervisor');
+    $esProfesorVista = auth()->user()->hasRole('profesor');
+@endphp
+<div @class(['pb-8' => true, 'pt-5' => $esProfesorVista, 'pt-8' => ! $esProfesorVista])>
     @php
-        $esAdminVista = auth()->user()->hasRole('supervisor');
         $claseBadgeOrigen = $esAdminVista ? 'bg-arena-medio text-stone-700 dark:bg-stone-700 dark:text-stone-200' : 'bg-celeste text-slate-700 dark:bg-azul-borde-oscuro dark:text-slate-200';
         $claseBadgeAcento = $esAdminVista ? 'bg-menta-fondo text-menta-oscuro dark:bg-stone-700 dark:text-menta-base' : 'bg-azul-oscuro/10 text-azul-oscuro dark:bg-azul-oscuro/20 dark:text-azul-fondo';
     @endphp
-    <div class="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
+    {{-- Para el Profesor, mismo ancho de página que Actividades/Mis cursos (~1560 px); Estudiante y Supervisor no cambian. --}}
+    <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $esProfesorVista, 'mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8' => ! $esProfesorVista])>
 
-        <x-gestion.encabezado :volver="route('cursos.show', $curso)" :volver-texto="$curso->nombre" titulo="Matrícula del curso" icono="usuario-mas" :descripcion="$curso->nombre" />
+        {{-- Al Profesor (dentro de la barra de pestañas del curso) el nombre del curso se le muestra como
+             rótulo del título, no como "volver" (ya está dentro); Supervisor conserva el enlace de retroceso. --}}
+        {{-- La descripción solo repite el nombre del curso para quien no ve el rótulo de arriba (Supervisor). --}}
+        <x-gestion.encabezado :volver="route('cursos.show', $curso)" :volver-texto="$curso->nombre" :curso="$esProfesorVista ? $curso : null" titulo="Matrícula del curso" :descripcion="$esProfesorVista ? null : $curso->nombre" />
         <x-gestion.pestanas-curso :curso="$curso" activa="matricula" />
 
         <x-gestion.alertas />
@@ -17,10 +24,14 @@
                 <p>
                     @if ($curso->estaFinalizado())
                         El curso está archivado: la matrícula queda en modo consulta.
-                    @elseif ($curso->cupoLleno())
+                    @elseif ($curso->cupoLleno() && $esAdminVista)
                         El curso alcanzó su cupo máximo de {{ $curso->cupo_maximo }} estudiantes. Da de baja a alguien o aumenta el cupo desde "Editar curso" para matricular a más.
+                    @elseif ($curso->cupoLleno())
+                        El curso alcanzó su cupo máximo de {{ $curso->cupo_maximo }} estudiantes. Pide al Supervisor que dé de baja a alguien o aumente el cupo para matricular a más.
+                    @elseif ($esAdminVista)
+                        Las matrículas las registra el Supervisor. Las matrículas que llegaron por integración externa solo las desactiva el Supervisor.
                     @else
-                        Las matrículas las registra el Supervisor. Puedes dar de baja a estudiantes de tu curso; las matrículas que llegaron por integración externa solo las desactiva el Supervisor.
+                        Las matrículas y las bajas las gestiona el Supervisor. Aquí consultas el estado de tus estudiantes.
                     @endif
                 </p>
             </div>
@@ -96,7 +107,9 @@
                         </thead>
                         <tbody class="divide-y {{ $esAdminVista ? 'divide-arena-medio/60 dark:divide-stone-700' : 'divide-celeste/60 dark:divide-azul-borde-oscuro' }}">
                             @foreach ($inscripciones as $insc)
-                                <tr wire:key="insc-{{ $insc->id }}">
+                                {{-- Un estudiante que ya no está activo (baja o sin acceso) se ve atenuado: ya se retiró,
+                                     no hay ninguna acción pendiente sobre él en esta fila. --}}
+                                <tr wire:key="insc-{{ $insc->id }}" @class(['opacity-55' => ! $insc->estaActiva()])>
                                     <td class="px-4 py-3">
                                         <p class="font-medium text-stone-800 dark:text-stone-100">{{ $insc->estudiante?->name }}</p>
                                         <p class="text-xs text-stone-500">{{ $insc->estudiante?->email }}</p>

@@ -1,11 +1,8 @@
-<div class="py-8">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div>
-            <h1 class="text-2xl font-bold text-stone-900 dark:text-stone-100">Resumen semanal del asistente</h1>
-            <p class="text-sm text-stone-500 dark:text-stone-400">
-                Propuestas generadas para tus estudiantes en los últimos 7 días. Solo ellos pueden aceptarlas o rechazarlas.
-            </p>
-        </div>
+{{-- Mismo ancho que las demás pantallas de Profesor (~1560 px) y mismo punto de partida que Por calificar (sin relleno superior extra). --}}
+<div class="pb-8">
+    <div class="mx-auto max-w-[1560px] px-4 sm:px-6 lg:px-10 space-y-6">
+        <x-gestion.encabezado titulo="Resumen semanal del asistente"
+            descripcion="Propuestas generadas para tus estudiantes en los últimos 7 días. Solo ellos pueden aceptarlas o rechazarlas." />
 
         <div class="grid grid-cols-3 gap-4">
             <div class="bg-white dark:bg-stone-800 rounded-xl border border-celeste dark:border-azul-borde-oscuro p-4 text-center">

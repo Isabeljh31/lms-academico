@@ -3,10 +3,14 @@
     recorrido por semanas, próxima entrega en una línea y acciones. Toda la
     tarjeta abre el curso (enlace extendido de "Abrir"); los demás enlaces
     quedan por encima.
-    Recibe $curso, $datos, $estadoTexto, $modalidades, $plural, $pastilla y $enfoque.
+    Recibe $curso, $datos, $estadoTexto, $modalidades, $plural, $pastilla, $enfoque e $indice.
 --}}
 @php
-    $color = $datos['color'];
+    // Color de la banda: no es el color propio del curso (ColoresCursos varía por curso y
+    // puede salir de la paleta), sino un patrón fijo verde-mostaza-verde según la posición
+    // en la rejilla de 3 columnas, con los tokens oficiales de .tema-profesor.
+    $paletaTarjetas = ['var(--p700)', 'var(--mostaza)', 'var(--p700)'];
+    $color = $paletaTarjetas[($indice ?? 0) % 3];
     $totalSemanas = max(1, (int) $datos['semanas']);
     $semanasLlenas = (int) round($datos['avance']['porcentaje'] * $totalSemanas / 100);
     $modalidad = $curso->modalidad ? ($modalidades[$curso->modalidad] ?? ucfirst($curso->modalidad)) : null;
@@ -45,31 +49,30 @@
 @endphp
 
 <article aria-labelledby="curso-{{ $curso->id }}-nombre"
-    class="group relative flex w-full flex-col rounded-[14px] border border-[var(--sec2)] bg-white shadow-[0_1px_2px_rgba(37,43,41,0.06),0_4px_14px_rgba(37,43,41,0.05)] transition-[transform,box-shadow] duration-150 hover:-translate-y-[2px] hover:shadow-[0_10px_28px_rgba(37,43,41,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+    class="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-[var(--sec2)] bg-white shadow-[0_1px_2px_rgba(37,43,41,0.06),0_4px_14px_rgba(37,43,41,0.05)] transition-[transform,box-shadow] duration-150 hover:-translate-y-[2px] hover:shadow-[0_10px_28px_rgba(37,43,41,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
 
-    {{-- Banda del curso en pastel: todo sale del color de ColoresCursos (--c) con color-mix.
-         Con el neutro (#94A3B8) el cuadro de iniciales al 85 % no llega a AA con texto blanco (3,5:1): se oscurece al 60 % (6,2:1). --}}
-    <div class="relative flex min-h-[58px] items-center gap-2.5 rounded-t-[12px] border-b border-[color:color-mix(in_srgb,var(--c)_30%,#fff)] bg-[color:color-mix(in_srgb,var(--c)_20%,#fff)] py-2 pl-3 pr-[76px]"
-        style="--c: {{ $color }}; --c-cuadro: {{ $color === \App\Services\Calendario\ColoresCursos::NEUTRO ? '60%' : '85%' }};">
-        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-[9px] bg-[color:color-mix(in_srgb,var(--c)_var(--c-cuadro),#000)] text-[13px] font-extrabold text-white" aria-hidden="true">{{ $datos['iniciales'] }}</span>
+    {{-- Banda del curso en pastel: patrón fijo verde-mostaza-verde (--c) con color-mix; sin el
+         cuadro de siglas, el código y el nombre llevan todo el peso de la banda. --}}
+    <div class="flex items-start justify-between gap-3 border-b border-[color:color-mix(in_srgb,var(--c)_30%,#fff)] bg-[color:color-mix(in_srgb,var(--c)_20%,#fff)] px-[18px] py-3.5"
+        style="--c: {{ $color }};">
         <div class="min-w-0">
-            <p class="mb-px flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-bold tracking-[0.06em] text-[color:color-mix(in_srgb,var(--c)_60%,#000)]">
+            <p class="mb-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-xs font-bold tracking-[0.06em] text-[color:color-mix(in_srgb,var(--c)_70%,#000)]">
                 @if ($datos['codigo'])
                     <span class="break-words">{{ $datos['codigo'] }}</span>
                 @endif
                 @if ($curso->estado !== 'publicado')
-                    <span class="inline-flex items-center whitespace-nowrap rounded-full bg-white/70 px-1.5 py-px text-[10px] font-bold tracking-normal text-slate-700">{{ $estadoTexto }}</span>
+                    <span class="inline-flex items-center whitespace-nowrap rounded-full bg-white/70 px-1.5 py-px font-sans text-[10px] font-bold tracking-normal text-slate-700">{{ $estadoTexto }}</span>
                 @endif
             </p>
-            <h3 id="curso-{{ $curso->id }}-nombre" class="break-words text-[15px] font-extrabold leading-[1.15] tracking-[-0.01em] text-[color:color-mix(in_srgb,var(--c)_45%,#000)]">{{ $curso->nombre }}</h3>
+            <h3 id="curso-{{ $curso->id }}-nombre" class="break-words text-[19px] font-extrabold leading-[1.15] tracking-[-0.02em] text-[color:color-mix(in_srgb,var(--c)_55%,#000)]">{{ $curso->nombre }}</h3>
         </div>
         @if ($modalidad)
-            <span class="absolute right-2 top-2 rounded-full bg-white px-2 py-px text-[10px] font-semibold ring-1 ring-black/[.08] {{ $colorModalidad }}">{{ $modalidad }}</span>
+            <span class="shrink-0 whitespace-nowrap rounded-full border border-black/10 bg-white px-2.5 py-0.5 text-xs font-medium {{ $colorModalidad }}">{{ $modalidad }}</span>
         @endif
     </div>
 
     {{-- Cuerpo: recorrido y próxima entrega. --}}
-    <div class="flex-1 px-3 pb-2.5 pt-2">
+    <div class="flex-1 px-[18px] pb-3 pt-3">
         <div class="mb-1 flex items-baseline justify-between gap-x-3 text-[11px] font-medium text-[var(--muted)]">
             <span class="truncate">{{ $datos['avance']['texto'] }}</span>
             @if ($datos['avance']['detalle'])
@@ -91,7 +94,7 @@
         @if ($numeroSemana !== null)
             {{-- Semana actual: tareas del módulo de la semana (título tal como está guardado) y, aparte, prácticas de campo con fecha en esta semana. --}}
             <div class="mt-2 flex min-w-0 flex-col gap-1.5">
-                <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">Esta semana · Semana {{ $numeroSemana }}</p>
+                <p class="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">Esta semana · Semana {{ $numeroSemana }}</p>
                 @if ($semanaVacia)
                     <a href="{{ $semanaVacia['url'] }}" wire:navigate
                         class="relative z-10 inline-flex items-center gap-1 self-start whitespace-nowrap rounded-full bg-[var(--warn200)] px-2 py-px text-[11px] font-semibold text-[var(--warn800)] transition-colors hover:bg-amber-200 motion-reduce:transition-none {{ $enfoque }}"
@@ -145,9 +148,9 @@
     </div>
 
     {{-- Pie: matriculados, "Abrir" (su área cubre la tarjeta) y Calificar o "Al día". --}}
-    <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-t border-[var(--mint)] px-3 py-2">
-        <p class="flex items-baseline gap-1 text-[11.5px] text-[var(--muted)]">
-            <b class="text-[13px] font-bold tabular-nums text-[var(--p900)]">{{ $curso->inscripciones_activas_count }}{{ $curso->cupo_maximo ? ' / '.$curso->cupo_maximo : '' }}</b>
+    <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-t border-[var(--mint)] px-[18px] py-2.5">
+        <p class="flex items-baseline gap-1 text-[13px] text-[var(--muted)]">
+            <b class="text-[15px] font-bold tabular-nums text-[var(--p900)]">{{ $curso->inscripciones_activas_count }}{{ $curso->cupo_maximo ? ' / '.$curso->cupo_maximo : '' }}</b>
             matriculados
         </p>
         <div class="flex items-center gap-1.5">

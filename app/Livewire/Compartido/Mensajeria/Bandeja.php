@@ -37,6 +37,9 @@ class Bandeja extends Component
 
     public ?int $destinatarioId = null;
 
+    /** Búsqueda por nombre del destinatario (reemplaza el desplegable: escribe y elige). */
+    public string $busquedaDestinatario = '';
+
     public string $asunto = '';
 
     public string $cuerpo = '';
@@ -50,6 +53,14 @@ class Bandeja extends Component
         Gate::authorize('ver', $curso);
 
         $this->curso = $curso;
+    }
+
+    /** Elige el destinatario desde la búsqueda o los accesos rápidos a los docentes. */
+    public function seleccionarDestinatario(int $id): void
+    {
+        abort_unless($this->contactosDe()->contains('id', $id), 403);
+        $this->destinatarioId = $id;
+        $this->busquedaDestinatario = '';
     }
 
     public function abrirMensaje(int $id): void
@@ -100,7 +111,7 @@ class Bandeja extends Component
             User::find($destinatarioId)?->notify(new NuevoMensaje($mensaje));
         }
 
-        $this->reset(['destinatarioId', 'asunto', 'cuerpo', 'adjunto', 'enviarATodos']);
+        $this->reset(['destinatarioId', 'busquedaDestinatario', 'asunto', 'cuerpo', 'adjunto', 'enviarATodos']);
         $this->vista = 'enviados';
         session()->flash('estado', count($destinatarios) === 1 ? 'Mensaje enviado.' : count($destinatarios).' mensajes enviados.');
     }
@@ -149,6 +160,8 @@ class Bandeja extends Component
     public function render()
     {
         $user = auth()->user();
+        $contactos = $this->contactosDe();
+        $docenteIds = $this->curso->docentes()->pluck('id');
 
         return view('livewire.compartido.mensajeria.bandeja', [
             'recibidos' => Mensaje::where('destinatario_id', $user->id)->where('curso_id', $this->curso->id)->with('remitente')->latest()->paginate(15, pageName: 'recibidos'),
@@ -160,7 +173,16 @@ class Bandeja extends Component
                     ->where(fn ($q) => $q->where('destinatario_id', $user->id)->orWhere('remitente_id', $user->id))
                     ->find($this->mensajeAbiertoId)
                 : null,
-            'contactos' => $this->contactosDe(),
+            'contactos' => $contactos,
+            'docenteIds' => $docenteIds,
+            // Accesos rápidos a los docentes (solo tiene sentido para el estudiante: para el
+            // profesor, "sus contactos" ya son solo sus estudiantes).
+            'docentesDelCurso' => $user->hasRole('estudiante') ? $contactos->whereIn('id', $docenteIds)->values() : collect(),
+            'contactosFiltrados' => trim($this->busquedaDestinatario) === ''
+                ? collect()
+                : $contactos->whereNotIn('id', $docenteIds)
+                    ->filter(fn (User $c) => str_contains(mb_strtolower($c->name), mb_strtolower(trim($this->busquedaDestinatario))))
+                    ->values(),
         ])->title("Mensajería · {$this->curso->nombre} — LearnUp");
     }
 }

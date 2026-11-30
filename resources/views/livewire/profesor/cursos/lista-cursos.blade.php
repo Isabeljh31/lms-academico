@@ -19,10 +19,11 @@
         'sin_contenido' => ['etiqueta' => 'Sin contenido la próxima semana', 'total' => $sinContenidoProximaSemana, 'icono' => 'alerta', 'clase' => 'bg-[var(--warn200)] text-[var(--warn800)] hover:bg-amber-200'],
         'borradores' => ['etiqueta' => 'Borradores', 'total' => $totalBorradores, 'icono' => null, 'clase' => 'bg-white text-[var(--p900)] hover:bg-[var(--mint)]'],
     ])->filter(fn (array $chip, string $clave) => $chip['total'] > 0 || $filtroActivo === $clave)->all();
+    // Etiqueta en 2 líneas (como la maqueta): [línea 1, línea 2].
     $cifras = [
-        ['valor' => $total, 'etiqueta' => $total === 1 ? 'Curso a cargo' : 'Cursos a cargo', 'color' => 'text-[var(--p900)]'],
-        ['valor' => $porCalificar, 'etiqueta' => 'Entregas por calificar', 'color' => 'text-[var(--p700)]'],
-        ['valor' => $matriculados, 'etiqueta' => 'Estudiantes matriculados', 'color' => 'text-[var(--p900)]'],
+        ['valor' => $total, 'etiqueta' => $total === 1 ? ['Curso', 'a cargo'] : ['Cursos', 'a cargo'], 'color' => 'text-[var(--p900)]'],
+        ['valor' => $porCalificar, 'etiqueta' => ['Entregas por', 'calificar'], 'color' => 'text-[var(--p700)]'],
+        ['valor' => $matriculados, 'etiqueta' => ['Estudiantes', 'matriculados'], 'color' => 'text-[var(--p900)]'],
     ];
     // Estado vacío de cada filtro (sin búsqueda): [título, texto].
     $vacios = [
@@ -33,24 +34,14 @@
     ];
 @endphp
 
-{{-- Contenedor propio de la pantalla: hasta 1480 px de contenido + 40 px por lado, centrado en la ventana
-     (sale del límite de 1440 px del <main> del layout sin cambiarlo para las demás pantallas). --}}
-<div class="mx-[calc(50%-min(780px,50vw))] flex flex-col px-4 sm:px-6 lg:px-10">
+{{-- Mismo ancho (max-w-[1560px]) que las demás pantallas dentro de un curso (Actividades, Matrícula, Grupos...):
+     antes este contenedor usaba un truco de márgenes negativos para "salirse" del <main>, pero ese truco asume que
+     el padre mide el 100% de la ventana y el <main> del layout ya trae su propio relleno lateral, así que en la
+     práctica terminaba ocupando todo el ancho de la ventana (más ancho que el resto, sin que se notara el porqué). --}}
+<div class="mx-auto flex max-w-[1560px] flex-col px-4 sm:px-6 lg:px-10">
     @include('livewire.profesor.cursos._hero')
 
-    {{-- Franja de cifras: banda blanca a todo el ancho de la ventana. --}}
-    <section aria-label="Cifras de tus cursos" class="mx-[calc(50%-50vw)] mt-6 border-y border-[var(--sec2)] bg-white">
-        <dl class="mx-auto grid max-w-[1560px] grid-cols-3 px-4 py-4 sm:px-6 sm:py-5 lg:px-10">
-            @foreach ($cifras as $cifra)
-                <div class="flex flex-col items-center border-r border-[var(--sec2)] px-2 text-center last:border-r-0">
-                    <dt class="order-2 text-xs text-[var(--muted)] sm:text-[13px]">{{ $cifra['etiqueta'] }}</dt>
-                    <dd class="order-1 text-2xl font-extrabold tabular-nums tracking-[-0.02em] sm:text-[28px] sm:leading-tight {{ $cifra['color'] }}">{{ $cifra['valor'] }}</dd>
-                </div>
-            @endforeach
-        </dl>
-    </section>
-
-    <div class="pb-4 pt-9">
+    <div class="pb-4 pt-9" wire:loading.class="opacity-60" wire:target="busqueda,filtro,orden">
         <header class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
             <div class="flex min-w-0 items-baseline gap-3">
                 <h2 class="text-2xl font-extrabold leading-tight tracking-[-0.015em] text-[var(--p900)]">Tu mapa de trabajo</h2>
@@ -132,13 +123,13 @@
                             @endif
                         </div>
                     @else
-                        <ul class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" aria-label="{{ $verArchivados ? 'Cursos archivados' : 'Cursos' }}">
+                        <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="{{ $verArchivados ? 'Cursos archivados' : 'Cursos' }}">
                             @foreach ($cursos as $curso)
                                 @php
                                     $datos = $resumen[$curso->id];
                                     $estadoTexto = $estadosCurso[$curso->estado][0] ?? ucfirst($curso->estado);
                                 @endphp
-                                <li wire:key="curso-{{ $curso->id }}" class="flex">@include('livewire.profesor.cursos._fila-curso')</li>
+                                <li wire:key="curso-{{ $curso->id }}" class="flex">@include('livewire.profesor.cursos._fila-curso', ['indice' => $loop->index])</li>
                             @endforeach
                         </ul>
 

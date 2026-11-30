@@ -31,14 +31,8 @@
 <div class="flex flex-col">
 @if ($compacto)
     {{-- Variante compacta (subpantallas del curso): banda pastel con la misma fórmula de color y las pestañas, sin indicadores. --}}
-        <a href="{{ route('cursos.index') }}" wire:navigate
-            class="mb-3.5 inline-flex min-h-11 items-center gap-2 self-start rounded-lg text-[13.5px] font-bold text-[var(--p700)] hover:underline {{ $enfoque }}">
-            <x-icono nombre="flecha-izquierda" class="h-4 w-4" /> Volver a Cursos
-        </a>
-
-        <header class="overflow-hidden rounded-[20px] bg-white shadow-[0_1px_2px_rgba(9,59,59,0.06),0_6px_20px_rgba(9,59,59,0.05)]" style="--c: {{ $color }}; --c-cuadro: {{ $color === \App\Services\Calendario\ColoresCursos::NEUTRO ? '60%' : '85%' }};">
+        <header class="overflow-hidden rounded-[20px] bg-white shadow-[0_1px_2px_rgba(9,59,59,0.06),0_6px_20px_rgba(9,59,59,0.05)]" style="--c: {{ $color }};">
             <div class="flex flex-wrap items-center gap-4 border-b border-[color:color-mix(in_srgb,var(--c)_30%,#fff)] bg-[color:color-mix(in_srgb,var(--c)_20%,#fff)] px-6 py-4">
-                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[color:color-mix(in_srgb,var(--c)_var(--c-cuadro),#000)] text-lg font-extrabold text-white" aria-hidden="true">{{ $datos['iniciales'] }}</span>
                 <div class="min-w-0 flex-1">
                     @if ($datos['codigo'])
                         <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[color:color-mix(in_srgb,var(--c)_60%,#000)]">{{ $datos['codigo'] }}</p>
@@ -90,15 +84,9 @@
     ]);
 @endphp
 
-    <a href="{{ route('cursos.index') }}" wire:navigate
-        class="mb-3.5 inline-flex min-h-11 items-center gap-2 self-start rounded-lg text-[13.5px] font-bold text-[var(--p700)] hover:underline {{ $enfoque }}">
-        <x-icono nombre="flecha-izquierda" class="h-4 w-4" /> Volver a Cursos
-    </a>
-
-    <header class="overflow-hidden rounded-[20px] bg-white shadow-[0_1px_2px_rgba(9,59,59,0.06),0_6px_20px_rgba(9,59,59,0.05)]" style="--c: {{ $color }}; --c-cuadro: {{ $color === \App\Services\Calendario\ColoresCursos::NEUTRO ? '60%' : '85%' }};">
+    <header class="overflow-hidden rounded-[20px] bg-white shadow-[0_1px_2px_rgba(9,59,59,0.06),0_6px_20px_rgba(9,59,59,0.05)]" style="--c: {{ $color }};">
         {{-- Banda pastel: la misma fórmula color-mix que las tarjetas de /cursos. --}}
         <div class="flex flex-wrap items-center gap-[18px] border-b border-[color:color-mix(in_srgb,var(--c)_30%,#fff)] bg-[color:color-mix(in_srgb,var(--c)_20%,#fff)] px-7 py-[22px]">
-            <span class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[color:color-mix(in_srgb,var(--c)_var(--c-cuadro),#000)] text-[22px] font-extrabold text-white" aria-hidden="true">{{ $datos['iniciales'] }}</span>
             <div class="min-w-0 flex-1">
                 @if ($datos['codigo'])
                     <p class="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[color:color-mix(in_srgb,var(--c)_60%,#000)]">{{ $datos['codigo'] }}</p>

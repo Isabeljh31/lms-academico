@@ -4,6 +4,9 @@
     // su acento cálido de gestión.
     $esEstudiante = $rol === 'estudiante';
     $esAdminVista = $rol === 'supervisor';
+    $esProfesorVista = $rol === 'profesor';
+    // Ancho y espacio superior: igual para Profesor y Estudiante (su mismo layout nuevo); Supervisor no cambia.
+    $anchoNuevo = ! $esAdminVista;
     $tarjeta = ! $esAdminVista
         ? 'bg-white dark:bg-azul-superficie-oscura rounded-xl border border-celeste dark:border-azul-borde-oscuro shadow-sm dark:shadow-none'
         : 'bg-white dark:bg-stone-800 rounded-xl border border-arena-medio dark:border-stone-700 shadow-sm dark:shadow-none';
@@ -31,7 +34,7 @@
     $agenda = $this->agenda;
 @endphp
 
-<div class="py-8" x-data="{
+<div @class(['pb-8' => true, 'pt-8' => ! $anchoNuevo]) x-data="{
         modalAbierto: false,
         detalleEvento: null,
         fp: null,
@@ -71,7 +74,8 @@
     x-effect="if (! modalAbierto) { fp?.clear() }"
     @abrir-modal-evento.window="$event.detail?.fecha ? abrirDesdeFecha($event.detail.fecha) : modalAbierto = true"
     @ver-evento.window="detalleEvento = $event.detail">
-    <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+    {{-- Para el Profesor, mismo ancho de página que Mis cursos/Actividades (~1560 px); Estudiante y Supervisor no cambian. --}}
+    <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $anchoNuevo, 'mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8' => ! $anchoNuevo])>
 
         {{-- Encabezado --}}
         @if ($esEstudiante)

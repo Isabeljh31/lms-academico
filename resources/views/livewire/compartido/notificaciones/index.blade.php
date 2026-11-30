@@ -6,32 +6,22 @@
     $claseAcento = $paletaFria ? 'text-azul-oscuro dark:text-cielo' : 'text-menta-oscuro dark:text-menta-base';
 @endphp
 
-<div class="py-8 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto space-y-6">
+{{-- Ancho y espacio superior: igual para Profesor y Estudiante (su mismo layout nuevo); Supervisor no cambia. --}}
+<div @class(['pb-8' => $paletaFria, 'py-8' => ! $paletaFria])>
+<div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $paletaFria, 'px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto space-y-6' => ! $paletaFria])>
 
-    {{-- Encabezado --}}
-    <div class="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-            <h1 class="text-2xl font-bold text-texto dark:text-slate-100 flex items-center gap-2">
-                <x-icono nombre="campana" class="h-6 w-6" /> Notificaciones
-            </h1>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                {{ $noLeidas > 0 ? $noLeidas.' sin leer' : 'Estás al día.' }}
-            </p>
-        </div>
+    <x-gestion.encabezado titulo="Notificaciones" :descripcion="$noLeidas > 0 ? $noLeidas.' sin leer' : 'Estás al día.'">
+        <button type="button" wire:click="alternarFiltro"
+            class="text-xs font-semibold rounded-full border px-3 py-1.5 {{ $claseBorde }} {{ $soloNoLeidas ? $claseAcento : 'text-slate-500 dark:text-slate-400' }}">
+            {{ $soloNoLeidas ? 'Mostrando: no leídas' : 'Mostrando: todas' }}
+        </button>
 
-        <div class="flex items-center gap-3">
-            <button type="button" wire:click="alternarFiltro"
-                class="text-xs font-semibold rounded-full border px-3 py-1.5 {{ $claseBorde }} {{ $soloNoLeidas ? $claseAcento : 'text-slate-500 dark:text-slate-400' }}">
-                {{ $soloNoLeidas ? 'Mostrando: no leídas' : 'Mostrando: todas' }}
-            </button>
-
-            @if($noLeidas > 0)
-            <button type="button" wire:click="marcarTodasLeidas" class="text-xs font-semibold {{ $claseAcento }} hover:underline">
-                Marcar todas leídas
-            </button>
-            @endif
-        </div>
-    </div>
+        @if($noLeidas > 0)
+        <button type="button" wire:click="marcarTodasLeidas" class="text-xs font-semibold {{ $claseAcento }} hover:underline">
+            Marcar todas leídas
+        </button>
+        @endif
+    </x-gestion.encabezado>
 
     {{-- Listado --}}
     <div class="{{ $claseSuperficie }} rounded-2xl border {{ $claseBorde }} shadow-sm overflow-hidden">
@@ -62,4 +52,5 @@
     @if($paginador->hasPages())
     <div>{{ $paginador->links() }}</div>
     @endif
+</div>
 </div>
