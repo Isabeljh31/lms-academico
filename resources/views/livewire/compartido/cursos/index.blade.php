@@ -7,9 +7,6 @@
     // Petróleo + mostaza (misma identidad que las tarjetas de Profesor), estable por curso.
     $paletaCurso = ['var(--p700)', 'var(--mostaza)', 'var(--p700)'];
 
-    $codigoCurso = fn (string $nombre) =>
-        strtoupper(substr(preg_replace('/[^A-Za-z]/', '', \Illuminate\Support\Str::ascii($nombre)), 0, 3));
-
     // Badge de estado del curso (ERS RF-22)
     $badgeEstado = fn(string $estado) => match($estado) {
         'publicado'    => ['color' => 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',   'label' => 'Publicado'],
@@ -20,7 +17,7 @@
     };
 @endphp
 
-<div @class(['pb-8' => $anchoNuevo, 'py-8' => ! $anchoNuevo])>
+<div @class(['pb-8' => $anchoNuevo, 'pt-4 pb-8' => ! $anchoNuevo])>
     <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $anchoNuevo, 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6' => ! $anchoNuevo])>
 
         @if($paletaFria)
@@ -130,9 +127,9 @@
                 class="block overflow-hidden rounded-xl border bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md {{ $esAdminVista ? 'border-arena-medio dark:border-stone-700 dark:bg-stone-800' : 'border-celeste dark:border-azul-borde-oscuro dark:bg-azul-superficie-oscura' }}">
                 <div class="relative flex h-28 items-center justify-center {{ $esAdminVista ? 'bg-menta-fondo dark:bg-stone-700' : 'bg-celeste dark:bg-azul-borde-oscuro' }}"
                     @if($curso->imagen_portada_url) style="background-image:url('{{ $curso->portadaUrl() }}');background-size:cover;background-position:center;" @endif>
-                    @unless($curso->imagen_portada_url)
-                        <span class="select-none text-3xl font-black tracking-tight {{ $esAdminVista ? 'text-menta-oscuro/60 dark:text-menta-base/60' : 'text-azul-oscuro/60 dark:text-azul-fondo/60' }}">{{ $codigoCurso($curso->nombre) }}</span>
-                    @endunless
+                    @if ($curso->codigo && ! $curso->imagen_portada_url)
+                        <span class="select-none font-mono text-sm font-bold tracking-[0.06em] {{ $esAdminVista ? 'text-menta-oscuro/70 dark:text-menta-base/70' : 'text-azul-oscuro/60 dark:text-azul-fondo/60' }}">{{ $curso->codigo }}</span>
+                    @endif
                     <span class="absolute right-2 top-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $badge['color'] }}">{{ $badge['label'] }}</span>
                 </div>
                 <div class="space-y-1 p-4">

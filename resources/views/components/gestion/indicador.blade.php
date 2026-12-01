@@ -28,16 +28,19 @@
     $superficie = $esAdmin ? 'dark:bg-stone-800' : 'dark:bg-azul-superficie-oscura';
     $textoEtiqueta = $esAdmin ? 'text-stone-500 dark:text-stone-400' : 'text-slate-500 dark:text-slate-400';
     $textoValor = $esAdmin ? 'text-stone-900 dark:text-stone-100' : 'text-texto dark:text-slate-100';
+    // Supervisor: tarjeta un poco más viva (se "levanta" al pasar el mouse) y el valor más grande.
+    $elevacion = $esAdmin ? 'transition duration-150 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0' : '';
+    $tamanoValor = $esAdmin ? 'text-[30px]' : 'text-2xl';
 @endphp
 
-<div {{ $attributes->merge(['class' => "rounded-xl border $borde bg-white p-4 shadow-sm $superficie dark:shadow-none"]) }}>
+<div {{ $attributes->merge(['class' => "rounded-xl border $borde bg-white p-4 shadow-sm $superficie dark:shadow-none $elevacion"]) }}>
     <div class="flex items-center gap-3">
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $tonos[$tono] ?? $tonos['menta'] }}">
             <x-icono :nombre="$icono" class="h-5 w-5" />
         </span>
         <div class="min-w-0">
             <p class="text-xs font-medium uppercase tracking-wide {{ $textoEtiqueta }}">{{ $etiqueta }}</p>
-            <p class="text-2xl font-bold {{ $textoValor }}">{{ $valor }}</p>
+            <p class="{{ $tamanoValor }} font-bold leading-none {{ $textoValor }}">{{ $valor }}</p>
         </div>
     </div>
     @if ($detalle)

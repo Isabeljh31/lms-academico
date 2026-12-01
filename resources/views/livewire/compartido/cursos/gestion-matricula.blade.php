@@ -2,7 +2,7 @@
     $esAdminVista = auth()->user()->hasRole('supervisor');
     $esProfesorVista = auth()->user()->hasRole('profesor');
 @endphp
-<div @class(['pb-8' => true, 'pt-5' => $esProfesorVista, 'pt-8' => ! $esProfesorVista])>
+<div @class(['pb-8' => true, 'pt-5' => $esProfesorVista, 'pt-4' => ! $esProfesorVista])>
     @php
         $claseBadgeOrigen = $esAdminVista ? 'bg-arena-medio text-stone-700 dark:bg-stone-700 dark:text-stone-200' : 'bg-celeste text-slate-700 dark:bg-azul-borde-oscuro dark:text-slate-200';
         $claseBadgeAcento = $esAdminVista ? 'bg-menta-fondo text-menta-oscuro dark:bg-stone-700 dark:text-menta-base' : 'bg-azul-oscuro/10 text-azul-oscuro dark:bg-azul-oscuro/20 dark:text-azul-fondo';

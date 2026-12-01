@@ -17,14 +17,15 @@
     // stone-800 / stone-900 para Supervisor).
     $acentos = [
         'estudiante' => [
-            'activo' => 'border-azul-oscuro bg-celeste/40 text-azul-oscuro dark:border-cielo dark:bg-azul-oscuro/40 dark:text-cielo',
+            'activo' => 'bg-celeste/40 text-azul-oscuro font-semibold dark:bg-azul-oscuro/40 dark:text-cielo',
         ],
         'profesor' => [
-            'activo' => 'border-azul-oscuro bg-celeste/40 text-azul-oscuro dark:border-cielo dark:bg-azul-oscuro/40 dark:text-cielo',
+            'activo' => 'bg-celeste/40 text-azul-oscuro font-semibold dark:bg-azul-oscuro/40 dark:text-cielo',
         ],
         'supervisor' => [
-            // Tema editorial (.tema-supervisor): la opción activa es una píldora blanca sobre el papel crema.
-            'activo' => 'border-transparent bg-white text-stone-900 shadow-[0_1px_2px_rgba(29,28,25,0.12)] ring-1 ring-arena-medio dark:bg-stone-800 dark:text-stone-100',
+            // Fondo tenue + texto en el acento (índigo): se nota a simple vista sin un borde
+            // que no combina con las esquinas redondeadas de la píldora.
+            'activo' => 'bg-menta-fondo text-menta-oscuro font-bold dark:bg-menta-oscuro/25 dark:text-menta-base',
         ],
     ];
     $acento = $acentos[$rol] ?? $acentos['estudiante'];
@@ -36,27 +37,29 @@
     $cromaBorde = $esAdmin ? 'border-arena-medio dark:border-stone-700' : 'border-celeste dark:border-azul-borde-oscuro';
     $cromaLogo = $esAdmin ? 'text-menta-oscuro dark:text-menta-base' : 'text-azul-oscuro dark:text-cielo';
     $cromaTitulo = $esAdmin ? 'text-stone-800 dark:text-stone-100' : 'text-texto dark:text-slate-100';
-    $cromaNavInactivo = $esAdmin ? 'text-stone-600 dark:text-stone-300 hover:bg-arena-claro dark:hover:bg-stone-800' : 'text-slate-600 dark:text-slate-300 hover:bg-celeste/30 dark:hover:bg-azul-borde-oscuro';
+    // hover:bg-white (no arena-claro): el fondo del sidebar ya es arena-claro, así que ese hover
+    // antes no se notaba.
+    $cromaNavInactivo = $esAdmin ? 'text-stone-600 dark:text-stone-300 hover:bg-white dark:hover:bg-stone-800' : 'text-slate-600 dark:text-slate-300 hover:bg-celeste/30 dark:hover:bg-azul-borde-oscuro';
     $cromaIconoMenu = $esAdmin ? 'text-stone-500 dark:text-stone-400' : 'text-slate-500 dark:text-slate-400';
     $cromaNombreUsuario = $esAdmin ? 'text-stone-700 dark:text-stone-200' : 'text-slate-700 dark:text-slate-200';
-    $avatarFallbackColor = $esAdmin ? '7FB3AE' : '2F5A78';
+    $avatarFallbackColor = $esAdmin ? '2E3A6E' : '2F5A78';
 
     $menu = [
         ['ruta' => 'dashboard', 'etiqueta' => 'Panel', 'icono' => 'inicio', 'visible' => true],
         ['ruta' => 'cursos.index', 'etiqueta' => 'Cursos', 'icono' => 'libro', 'visible' => true],
         ['ruta' => 'mensajeria.selector', 'etiqueta' => 'Mensajería', 'icono' => 'usuarios', 'visible' => $rol !== 'supervisor'],
         ['ruta' => 'profesor.por-calificar', 'etiqueta' => 'Por Calificar', 'icono' => 'tarea', 'visible' => $rol === 'profesor'],
-        ['ruta' => 'supervisor.estudiantes.index', 'etiqueta' => 'Estudiantes', 'icono' => 'usuarios', 'visible' => $rol === 'supervisor'],
-        ['ruta' => 'supervisor.profesores.index', 'etiqueta' => 'Profesores', 'icono' => 'birrete', 'visible' => $rol === 'supervisor'],
-        ['ruta' => 'supervisor.comunicados.index', 'etiqueta' => 'Comunicados', 'icono' => 'megafono', 'visible' => $rol === 'supervisor'],
+        ['ruta' => 'supervisor.estudiantes.index', 'etiqueta' => 'Estudiantes', 'icono' => 'usuarios', 'visible' => $rol === 'supervisor', 'seccion' => 'Académico'],
+        ['ruta' => 'supervisor.profesores.index', 'etiqueta' => 'Profesores', 'icono' => 'birrete', 'visible' => $rol === 'supervisor', 'seccion' => 'Académico'],
+        ['ruta' => 'supervisor.comunicados.index', 'etiqueta' => 'Comunicados', 'icono' => 'megafono', 'visible' => $rol === 'supervisor', 'seccion' => 'Académico'],
         // Rutas de José (sin renombrar, para no tocar su funcionalidad): reprogramación de clases y sedes/salones/facultades.
-        ['ruta' => 'admin.solicitudes-cambio-clase.index', 'etiqueta' => 'Reprogramaciones', 'icono' => 'calendario', 'visible' => $rol === 'supervisor'],
-        ['ruta' => 'admin.sedes-salones.index', 'etiqueta' => 'Sedes, salones y facultades', 'icono' => 'base-datos', 'visible' => $rol === 'supervisor'],
-        ['ruta' => 'supervisor.dashboard-institucional', 'etiqueta' => 'Dashboard institucional', 'icono' => 'grafico', 'visible' => $rol === 'supervisor'],
-        ['ruta' => 'supervisor.riesgo-abandono', 'etiqueta' => 'Riesgo de abandono', 'icono' => 'alerta', 'visible' => $rol === 'supervisor'],
-        ['ruta' => 'supervisor.integraciones', 'etiqueta' => 'Integración API', 'icono' => 'enlace', 'visible' => $rol === 'supervisor'],
-        ['ruta' => 'supervisor.configuracion', 'etiqueta' => 'Configuración', 'icono' => 'engranaje', 'visible' => $rol === 'supervisor'],
-        ['ruta' => 'supervisor.auditoria', 'etiqueta' => 'Auditoría', 'icono' => 'escudo', 'visible' => $rol === 'supervisor'],
+        ['ruta' => 'admin.solicitudes-cambio-clase.index', 'etiqueta' => 'Reprogramaciones', 'icono' => 'calendario', 'visible' => $rol === 'supervisor', 'seccion' => 'Operación'],
+        ['ruta' => 'admin.sedes-salones.index', 'etiqueta' => 'Sedes, salones y facultades', 'icono' => 'base-datos', 'visible' => $rol === 'supervisor', 'seccion' => 'Operación'],
+        ['ruta' => 'supervisor.dashboard-institucional', 'etiqueta' => 'Dashboard institucional', 'icono' => 'grafico', 'visible' => $rol === 'supervisor', 'seccion' => 'Plataforma'],
+        ['ruta' => 'supervisor.riesgo-abandono', 'etiqueta' => 'Riesgo de abandono', 'icono' => 'alerta', 'visible' => $rol === 'supervisor', 'seccion' => 'Plataforma'],
+        ['ruta' => 'supervisor.integraciones', 'etiqueta' => 'Integración API', 'icono' => 'enlace', 'visible' => $rol === 'supervisor', 'seccion' => 'Plataforma'],
+        ['ruta' => 'supervisor.configuracion', 'etiqueta' => 'Configuración', 'icono' => 'engranaje', 'visible' => $rol === 'supervisor', 'seccion' => 'Plataforma'],
+        ['ruta' => 'supervisor.auditoria', 'etiqueta' => 'Auditoría', 'icono' => 'escudo', 'visible' => $rol === 'supervisor', 'seccion' => 'Plataforma'],
         ['ruta' => 'mis-calificaciones', 'etiqueta' => 'Mis Calificaciones', 'icono' => 'lista', 'visible' => $rol === 'estudiante'],
         ['ruta' => 'evento-calendario.index', 'etiqueta' => 'Calendario', 'icono' => 'calendario', 'visible' => true],
         ['ruta' => 'notificaciones.index', 'etiqueta' => 'Notificaciones', 'icono' => 'campana', 'visible' => true],
@@ -64,6 +67,29 @@
         ['ruta' => 'bot.propuestas', 'etiqueta' => 'Propuestas del bot', 'icono' => 'bombilla', 'visible' => $rol === 'estudiante'],
         ['ruta' => 'bot.resumen', 'etiqueta' => 'Resumen del bot', 'icono' => 'chat', 'visible' => $rol === 'profesor'],
     ];
+
+    // ¿La ruta actual pertenece a este ítem? No solo su propia ruta ("...estudiantes.index"),
+    // también sus sub-rutas (".show", ".importar"...), para que la ficha de un estudiante puntual
+    // siga marcando "Estudiantes" activo y con su migaja de pan. Solo se ensancha cuando la ruta
+    // del ítem termina en ".index": las demás (p. ej. "supervisor.auditoria", de un solo nivel)
+    // no tienen sub-rutas y ensancharlas con beforeLast('.') las confundiría con otro ítem del
+    // mismo prefijo (p. ej. "supervisor.*" marcaría activo todo el menú de Supervisor a la vez).
+    $rutaDelItem = function (array $item) {
+        if (! $item['visible']) {
+            return false;
+        }
+
+        if (request()->routeIs($item['ruta'])) {
+            return true;
+        }
+
+        return \Illuminate\Support\Str::endsWith($item['ruta'], '.index')
+            && request()->routeIs(\Illuminate\Support\Str::beforeLast($item['ruta'], '.index').'.*');
+    };
+
+    // Migaja de pan en la barra superior (Supervisor): sección + pantalla actual, tomado
+    // del mismo $menu que arma el sidebar, sin que cada pantalla tenga que declararla.
+    $itemActivo = collect($menu)->first($rutaDelItem);
 @endphp
 
 <!DOCTYPE html>
@@ -76,7 +102,7 @@
         <title>{{ config('app.name', 'LearnUp') }}</title>
 
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600{{ $esAdmin ? '|instrument-serif:400,400i|jetbrains-mono:400,500' : '' }}&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600{{ $esAdmin ? '|plus-jakarta-sans:400,500,600,700,800|jetbrains-mono:400,500' : '' }}&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
@@ -89,25 +115,26 @@
                 :class="sidebarAbierto ? 'translate-x-0' : '-translate-x-full'"
                 class="fixed inset-y-0 left-0 z-40 w-64 transform {{ $esAdmin ? 'bg-arena-claro dark:bg-stone-800' : $cromaSuperficie }} border-r {{ $cromaBorde }} transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 lg:flex lg:flex-col lg:shrink-0"
             >
-                <div class="flex items-center gap-2 px-6 h-16 border-b {{ $cromaBorde }}">
+                <div class="flex items-center gap-2 px-6 {{ $esAdmin ? 'h-20' : 'h-16' }} border-b {{ $cromaBorde }}">
                     <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center gap-2">
-                        @if ($esAdmin)
-                            {{-- Tema editorial: el nombre en serif hace de logo. --}}
-                            <span class="font-serif text-[28px] leading-none tracking-[-0.01em] text-stone-900">{{ config('app.name') }}</span>
-                        @else
-                            <x-application-logo class="h-8 w-auto fill-current {{ $cromaLogo }}" />
-                            <span class="font-semibold {{ $cromaTitulo }}">{{ config('app.name') }}</span>
-                        @endif
+                        <x-application-logo class="h-8 w-auto fill-current {{ $cromaLogo }}" />
+                        <span class="font-semibold {{ $cromaTitulo }}">{{ config('app.name') }}</span>
                     </a>
                 </div>
 
-                <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+                <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    @php $seccionAnterior = null; @endphp
                     @foreach ($menu as $item)
                         @continue(! $item['visible'])
-                        @php $activo = request()->routeIs($item['ruta']); @endphp
+                        @php $seccion = $item['seccion'] ?? null; @endphp
+                        @if ($seccion !== $seccionAnterior && $seccion !== null)
+                            <p class="mt-[18px] mb-1.5 px-3 text-[11px] font-bold uppercase tracking-[0.08em] {{ $cromaIconoMenu }}">{{ $seccion }}</p>
+                        @endif
+                        @php $seccionAnterior = $seccion; @endphp
+                        @php $activo = $rutaDelItem($item); @endphp
                         <a href="{{ route($item['ruta']) }}" wire:navigate
-                            class="flex items-center gap-3 rounded-lg border-l-4 px-3 py-2 text-sm font-medium transition
-                                {{ $activo ? $acento['activo'] : 'border-transparent '.$cromaNavInactivo }}">
+                            class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors motion-reduce:transition-none
+                                {{ $activo ? $acento['activo'] : $cromaNavInactivo }}">
                             <x-icono :nombre="$item['icono']" class="h-5 w-5 shrink-0" />
                             {{ $item['etiqueta'] }}
                         </a>
@@ -115,7 +142,7 @@
                 </nav>
 
                 <div class="px-3 py-4 border-t {{ $cromaBorde }}">
-                    <span class="inline-flex items-center rounded-full px-2.5 py-1 {{ ! $esAdmin ? 'text-xs font-bold bg-celeste text-azul-oscuro dark:bg-azul-oscuro dark:text-white' : 'rotulo bg-white text-menta-base ring-1 ring-arena-medio' }}">
+                    <span class="inline-flex items-center rounded-full px-2.5 py-1 {{ ! $esAdmin ? 'text-xs font-bold bg-celeste text-azul-oscuro dark:bg-azul-oscuro dark:text-white' : 'rotulo bg-white text-stone-600 ring-1 ring-arena-medio dark:bg-stone-900 dark:text-stone-300' }}">
                         {{ ucfirst($rol) }}
                     </span>
                 </div>
@@ -125,7 +152,7 @@
                 {{-- shrink-0: sin esto, en páginas cuyo contenido es más alto que
                      la pantalla, flexbox encoge esta barra junto con el resto en
                      vez de dejarla fija en 64px y hacer scroll solo en <main>. --}}
-                <header class="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-4 border-b {{ $cromaBorde }} {{ $cromaSuperficie }} px-4 sm:px-6">
+                <header class="sticky top-0 z-20 flex {{ $esAdmin ? 'h-20' : 'h-16' }} shrink-0 items-center gap-4 border-b {{ $cromaBorde }} {{ $cromaSuperficie }} px-4 sm:px-6">
                     <button @click="sidebarAbierto = true" class="lg:hidden {{ $cromaIconoMenu }}">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -133,9 +160,17 @@
                     </button>
 
                     <div class="flex-1">
-                        @isset($header)
-                            <div class="{{ $esAdmin ? 'font-serif text-[26px] leading-none' : 'font-semibold' }} {{ $cromaTitulo }}">{{ $header }}</div>
-                        @endisset
+                        @if ($esAdmin && $itemActivo)
+                            <div class="flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
+                                @if ($itemActivo['seccion'] ?? null)
+                                    <span>{{ $itemActivo['seccion'] }}</span>
+                                    <x-icono nombre="flecha-derecha" class="h-3.5 w-3.5" />
+                                @endif
+                                <span class="font-bold {{ $cromaTitulo }}">{{ $itemActivo['etiqueta'] }}</span>
+                            </div>
+                        @elseif (isset($header))
+                            <div class="font-semibold {{ $cromaTitulo }}">{{ $header }}</div>
+                        @endif
                     </div>
 
                     <livewire:compartido.notificaciones.campanita />

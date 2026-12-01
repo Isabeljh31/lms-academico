@@ -34,7 +34,7 @@
     $agenda = $this->agenda;
 @endphp
 
-<div @class(['pb-8' => true, 'pt-8' => ! $anchoNuevo]) x-data="{
+<div @class(['pb-8' => true, 'pt-4' => ! $anchoNuevo]) x-data="{
         modalAbierto: false,
         detalleEvento: null,
         fp: null,

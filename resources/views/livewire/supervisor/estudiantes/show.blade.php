@@ -10,7 +10,7 @@
         'sin_notas' => ['label' => 'Sin notas', 'clase' => 'text-stone-400 dark:text-stone-500'],
     ];
 @endphp
-<div class="py-8">
+<div class="pb-8 pt-4">
     <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
 
         <x-gestion.alertas />
@@ -18,7 +18,7 @@
         <x-gestion.tarjeta>
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div class="flex items-start gap-4">
-                    <img src="{{ $estudiante->fotoUrl() }}" alt=""
+                    <img src="{{ $estudiante->fotoUrl('2E3A6E') }}" alt=""
                         class="h-16 w-16 shrink-0 rounded-full border-2 border-arena-medio object-cover">
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
@@ -36,6 +36,13 @@
                                 </span>
                             @endif
                         </div>
+                        @if ($riesgoNivel && ! empty($riesgoMotivos))
+                            <ul class="mt-1 space-y-0.5 text-sm text-stone-600 dark:text-stone-300">
+                                @foreach ($riesgoMotivos as $motivo)
+                                    <li class="flex items-start gap-1.5"><span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-stone-400"></span>{{ $motivo }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
                         @if ($estudiante->codigo)
                             <p class="font-mono text-sm text-stone-500 dark:text-stone-400">{{ $estudiante->codigo }}</p>
                         @endif
@@ -141,20 +148,22 @@
             @endif
         </x-gestion.tarjeta>
 
-        @if ($proximasEntregas->isNotEmpty())
+        @if ($pendientesPorCurso->isNotEmpty())
+            {{-- Por curso, no por actividad: al Supervisor le sirve dónde se concentra el atraso,
+                 no el título de cada tarea (eso ya lo gestiona el Profesor). --}}
             <x-gestion.tarjeta titulo="Tareas y quizzes pendientes" descripcion="{{ $totalPendientes }} actividades sin entregar en total.">
                 <ul class="divide-y divide-arena-medio/60 dark:divide-stone-700">
-                    @foreach ($proximasEntregas as $p)
-                        <li class="flex items-center justify-between gap-3 py-2.5 text-sm" wire:key="pendiente-{{ $loop->index }}">
-                            <div class="min-w-0">
-                                <a href="{{ $p['url'] }}" wire:navigate class="font-medium text-stone-800 hover:underline dark:text-stone-200">{{ $p['titulo'] }}</a>
-                                <p class="truncate text-xs text-stone-500 dark:text-stone-400">{{ $p['curso']->nombre }}</p>
-                            </div>
-                            @if ($p['fecha'])
-                                <span class="shrink-0 text-xs {{ $p['atrasado'] ? 'font-medium text-terracota-oscuro' : 'text-stone-500' }}">
-                                    {{ $p['atrasado'] ? 'Venció' : 'Vence' }} {{ $p['fecha']->formatoFecha() }}
+                    @foreach ($pendientesPorCurso as $g)
+                        <li class="flex items-center justify-between gap-3 py-2.5 text-sm" wire:key="pendiente-curso-{{ $g['curso']->id }}">
+                            <a href="{{ route('cursos.show', $g['curso']) }}" wire:navigate class="min-w-0 truncate font-medium text-stone-800 hover:underline dark:text-stone-200">{{ $g['curso']->nombre }}</a>
+                            <span class="shrink-0 text-xs">
+                                <span class="font-medium {{ $g['atrasadas'] > 0 ? 'text-terracota-oscuro' : 'text-stone-600 dark:text-stone-300' }}">
+                                    {{ $g['total'] }} {{ $g['total'] === 1 ? 'pendiente' : 'pendientes' }}
                                 </span>
-                            @endif
+                                @if ($g['atrasadas'] > 0)
+                                    <span class="text-terracota-oscuro">· {{ $g['atrasadas'] }} {{ $g['atrasadas'] === 1 ? 'atrasada' : 'atrasadas' }}</span>
+                                @endif
+                            </span>
                         </li>
                     @endforeach
                 </ul>

@@ -2,7 +2,7 @@
     $esAdminVista = auth()->user()->hasRole('supervisor');
     $esProfesorVista = auth()->user()->hasRole('profesor');
 @endphp
-<div @class(['pb-8' => true, 'pt-5' => $esProfesorVista, 'pt-8' => ! $esProfesorVista])>
+<div @class(['pb-8' => true, 'pt-5' => $esProfesorVista, 'pt-4' => ! $esProfesorVista])>
     {{-- Para el Profesor, mismo ancho de página que Actividades/Mis cursos (~1560 px); Estudiante y Supervisor no cambian. --}}
     <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $esProfesorVista, 'mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8' => ! $esProfesorVista])>
 
