@@ -1,4 +1,4 @@
-<div class="py-8">
+<div @class(['pt-4 pb-8' => $esSupervisor, 'py-8' => ! $esSupervisor])>
     <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
         <x-gestion.encabezado :titulo="'Hola, '.auth()->user()->name" icono="inicio"

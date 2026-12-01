@@ -10,6 +10,7 @@ use App\Models\Inscripcion;
 use App\Models\User;
 use App\Services\Asistencia\CalculadoraAsistencia;
 use App\Services\Evaluacion\CalculadoraNotas;
+use App\Services\Reportes\ProgresoAcademicoService;
 use App\Services\Usuarios\GestorCuentas;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -213,7 +214,31 @@ class Index extends Component
         return $precalculado;
     }
 
-    public function render(CalculadoraAsistencia $asistencia, CalculadoraNotas $notas)
+    /**
+     * Avance (lecciones, tareas y quizzes completados) de todos los estudiantes
+     * del directorio, en lote por curso (mismo criterio que riesgoPorCurso()).
+     *
+     * @param  Collection<int, User>  $estudiantes  con inscripciones activas y su curso
+     * @return array<int, array<int, int>> curso_id => [estudiante_id => avance %]
+     */
+    protected function avancePorCurso(Collection $estudiantes, ProgresoAcademicoService $progreso): array
+    {
+        $precalculado = [];
+        $cursos = $estudiantes->flatMap(fn (User $estudiante) => $estudiante->inscripciones->pluck('curso'))
+            ->filter(fn ($curso) => $curso && ! $curso->estaFinalizado())
+            ->unique('id');
+
+        foreach ($cursos as $curso) {
+            $ids = $estudiantes->filter(fn (User $estudiante) => $estudiante->inscripciones->contains('curso_id', $curso->id))
+                ->pluck('id')->values();
+
+            $precalculado[$curso->id] = $progreso->avancesDelCurso($curso, $ids);
+        }
+
+        return $precalculado;
+    }
+
+    public function render(CalculadoraAsistencia $asistencia, CalculadoraNotas $notas, ProgresoAcademicoService $progreso)
     {
         $busqueda = $this->normalizar(trim($this->busqueda));
 
@@ -230,7 +255,7 @@ class Index extends Component
                 ->when($this->vistaUbicacion === 'presencial', fn ($q) => $q->orWhere(fn ($propia) => $propia
                     ->where('sede_id', (int) $this->sedeUbicacion)->where('facultad_id', (int) $this->facultadUbicacion)))))
             ->when($this->soloSinCursos(), fn ($q) => $q->whereDoesntHave('inscripciones', $matriculaActiva))
-            ->with(['inscripciones' => fn ($q) => $q->where('estado', 'activo')->where('activo_local', true)->with('curso')])
+            ->with(['sede', 'facultad', 'inscripciones' => fn ($q) => $q->where('estado', 'activo')->where('activo_local', true)->with('curso')])
             ->get()
             ->when($busqueda !== '', fn ($coll) => $coll->filter(fn (User $u) => $this->coincide($u->name, $busqueda)
                 || $this->coincide($u->email, $busqueda)
@@ -239,15 +264,22 @@ class Index extends Component
             ));
 
         $precalculado = $this->riesgoPorCurso($estudiantes, $asistencia, $notas);
+        $precalculadoAvance = $this->avancePorCurso($estudiantes, $progreso);
 
-        $filas = $estudiantes->map(function (User $estudiante) use ($asistencia, $notas, $precalculado) {
+        $filas = $estudiantes->map(function (User $estudiante) use ($asistencia, $notas, $precalculado, $precalculadoAvance) {
             $cursosActivos = $estudiante->inscripciones->pluck('curso')->filter(fn ($c) => $c && ! $c->estaFinalizado());
             $riesgo = $this->calcularRiesgo($estudiante, $cursosActivos, $asistencia, $notas, $precalculado);
+
+            $avances = $cursosActivos->map(fn ($curso) => $precalculadoAvance[$curso->id][$estudiante->id] ?? 0);
 
             return [
                 'usuario' => $estudiante,
                 'cursos_count' => $cursosActivos->count(),
                 'riesgo_nivel' => $riesgo['nivel'],
+                'avance_pct' => $avances->isNotEmpty() ? (int) round($avances->avg()) : null,
+                // La modalidad es del curso, no del estudiante; se muestra la de su primer
+                // curso activo (lo normal: todos los de un mismo listado comparten modalidad).
+                'modalidad' => $cursosActivos->first()?->modalidad,
             ];
         });
 
@@ -258,6 +290,7 @@ class Index extends Component
                 default => 2,
             }),
             'reciente' => $filas->sortByDesc(fn (array $f) => $f['usuario']->created_at),
+            'avance' => $filas->sortByDesc(fn (array $f) => $f['avance_pct'] ?? -1),
             default => $filas->sortBy(fn (array $f) => mb_strtolower($f['usuario']->name)),
         })->values();
 

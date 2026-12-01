@@ -3,9 +3,6 @@
     // El profesor conserva su banner original sin cambios.
     $paletaCurso = ['var(--p700)', 'var(--mostaza)', 'var(--p700)'];
     $colorCurso = $paletaCurso[crc32($curso->nombre) % count($paletaCurso)];
-    // Str::ascii() quita tildes antes de recortar, para que el código quede
-    // consistente (p. ej. "Física" -> "FIS", no "Fís" con strtoupper solo).
-    $codigoCurso = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', \Illuminate\Support\Str::ascii($curso->nombre)), 0, 3));
 
     // Estudiante y Profesor comparten la paleta; Supervisor conserva su acento cálido.
     $esAdminVista = auth()->user()->hasRole('supervisor');
@@ -20,7 +17,7 @@
     $bandaConTitulo = $esEstudianteVista && ! $curso->imagen_portada_url;
 @endphp
 
-<div @class(['pb-8' => $anchoNuevo, 'py-8' => ! $anchoNuevo])>
+<div @class(['pb-8' => $anchoNuevo, 'pt-4 pb-8' => ! $anchoNuevo])>
     <div @class(['mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10' => $anchoNuevo, 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6' => ! $anchoNuevo])>
         @if (session('estado') && auth()->user()->hasRole('estudiante'))
             <div class="rounded-lg bg-exito-base/15 text-exito-oscuro px-4 py-3 text-sm font-medium">{{ session('estado') }}</div>
@@ -40,9 +37,9 @@
             @else
                 <div class="relative h-40 overflow-hidden flex items-center justify-center {{ $curso->imagen_portada_url ? '' : ($esAdminVista ? 'bg-menta-fondo dark:bg-stone-700' : 'bg-celeste dark:bg-azul-borde-oscuro') }}"
                     @if ($curso->imagen_portada_url) style="background-image:url('{{ $curso->portadaUrl() }}');background-size:cover;background-position:center;" @endif>
-                    @if (! $curso->imagen_portada_url)
-                        {{-- Profesor / Supervisor sin portada: código del curso en la paleta de gestión. --}}
-                        <span class="select-none text-4xl font-black tracking-tight {{ $esAdminVista ? 'text-menta-oscuro/60 dark:text-menta-base/60' : 'text-azul-oscuro/60 dark:text-azul-fondo/60' }}">{{ $curso->codigo ?? $codigoCurso }}</span>
+                    @if (! $curso->imagen_portada_url && $curso->codigo)
+                        {{-- Profesor / Supervisor sin portada: código real del curso en la paleta de gestión (sin inventar iniciales). --}}
+                        <span class="select-none text-4xl font-black tracking-tight {{ $esAdminVista ? 'text-menta-oscuro/60 dark:text-menta-base/60' : 'text-azul-oscuro/60 dark:text-azul-fondo/60' }}">{{ $curso->codigo }}</span>
                     @endif
                 </div>
             @endif

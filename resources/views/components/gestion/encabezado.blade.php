@@ -21,6 +21,13 @@
     $esAdmin = auth()->user()?->hasRole('supervisor') ?? false;
     $textoTitulo = $esAdmin ? 'text-stone-900 dark:text-stone-100' : 'text-texto dark:text-slate-100';
     $textoDesc = $esAdmin ? 'text-stone-500 dark:text-stone-400' : 'text-slate-500 dark:text-slate-400';
+    // Supervisor: título más compacto que Profesor/Estudiante (su barra lateral deja menos
+    // aire arriba que la barra superior de ellos).
+    $tamanoTitulo = match (true) {
+        $esAdmin => 'text-[26px] sm:text-[32px]',
+        \App\View\Components\PanelProfesorLayout::usaLayoutCompartido(auth()->user()) => 'text-[34px] sm:text-[42px]',
+        default => 'text-2xl sm:text-3xl',
+    };
 @endphp
 
 @if ($volver && ! $curso)
@@ -35,7 +42,7 @@
                 {{ $curso->nombre }}
             </a>
         @endif
-        <h1 class="{{ $esAdmin || \App\View\Components\PanelProfesorLayout::usaLayoutCompartido(auth()->user()) ?'text-[34px] sm:text-[42px]' : 'text-2xl sm:text-3xl' }} font-bold {{ $textoTitulo }} break-words">{{ $titulo }}</h1>
+        <h1 class="{{ $tamanoTitulo }} font-bold {{ $textoTitulo }} break-words">{{ $titulo }}</h1>
         @if ($descripcion)
             <p class="mt-1 text-sm {{ $textoDesc }}">{{ $descripcion }}</p>
         @endif

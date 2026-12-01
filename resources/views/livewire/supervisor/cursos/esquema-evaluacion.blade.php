@@ -1,4 +1,4 @@
-<div class="py-8">
+<div class="pb-8 pt-4">
     <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
         <x-gestion.encabezado :volver="route('cursos.show', $curso)" titulo="Esquema de evaluación" icono="grafico" :descripcion="$curso->nombre">

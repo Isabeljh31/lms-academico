@@ -23,17 +23,25 @@
 }
 
 /*
- * Tema del Supervisor (layouts/app.blade.php): el mismo diseño editorial del
- * Profesor sobre su paleta (menta = acento, arena = papel y bordes). Las
- * vistas siguen usando sus clases de siempre; solo cambian los valores.
+ * Tema del Supervisor (layouts/app.blade.php): mismo sistema estructural que
+ * Profesor/Estudiante (tipografía, cards, espaciado), con su propio acento
+ * índigo sobre un papel neutro (el crema de antes, pero bajándole el
+ * amarillo para que combine mejor con el índigo). El índigo no choca con
+ * nada semántico existente (verde = éxito, rojo = error, ámbar =
+ * advertencia, terracota = atraso/vencido, usados en todo el admin).
  */
 .tema-supervisor {
-    --lu-menta-fondo: 241 235 223; /* #F1EBDF papel tostado */
-    --lu-menta-base: 47 90 68;     /* #2F5A44 verde de foco */
-    --lu-menta-oscuro: 29 28 25;   /* #1D1C19 tinta (botones, activo) */
-    --lu-arena-claro: 244 240 232; /* #F4F0E8 papel crema */
-    --lu-arena-medio: 232 226 213; /* #E8E2D5 borde */
-    --muted: #6B6559;
+    /* Igual que .tema-profesor: todo el texto (no solo h1/h2) usa Plus Jakarta
+       Sans en vez de Figtree; ver la regla :is(h1,h2) de abajo, que ya no
+       necesita pisar la tipografía (solo el peso/tracking de los títulos). */
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --lu-menta-fondo: 232 234 244; /* #E8EAF4 índigo suave (fondos de píldoras) */
+    --lu-menta-base: 92 107 168;   /* #5C6BA8 índigo medio (anillo de foco) */
+    --lu-menta-oscuro: 46 58 110;  /* #2E3A6E índigo oscuro (botones, activo) */
+    --lu-arena-claro: 244 241 234; /* #F4F1EA papel crema suave, un poco más tenue que el original */
+    --lu-arena-medio: 230 227 217; /* #E6E3D9 borde a juego */
+    --muted: #6B6963;
 }
 
 /*
@@ -80,15 +88,10 @@
     --muted: #64716C;
 }
 
-/* Títulos en serif (Instrument Serif solo tiene peso normal: sin negrita falsa). Solo el
-   Supervisor conserva el serif editorial; Profesor y Estudiante usan Plus Jakarta Sans. */
-.tema-supervisor :is(h1, h2):not(.font-sans) {
-    font-family: 'Instrument Serif', ui-serif, Georgia, serif;
-    font-weight: 400;
-    letter-spacing: -0.005em;
-}
-.tema-supervisor h1:not(.font-sans) {
-    line-height: 1.1;
+/* Títulos: mismo peso/tracking que Profesor-Estudiante (ya no serif editorial). */
+.tema-supervisor :is(h1, h2):not(.font-serif) {
+    font-weight: 700;
+    letter-spacing: -0.01em;
 }
 .tema-profesor :is(h1, h2):not(.font-serif) {
     font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;

@@ -3,7 +3,7 @@
         ? ['color' => 'bg-exito-base/15 text-exito-oscuro dark:text-green-300', 'label' => 'Activo']
         : ['color' => 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300', 'label' => 'Desactivado'];
 @endphp
-<div class="py-8">
+<div class="pb-8 pt-4">
     <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
 
         <x-gestion.alertas />

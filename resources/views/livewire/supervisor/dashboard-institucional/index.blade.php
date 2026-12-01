@@ -6,7 +6,7 @@
     ];
 @endphp
 
-<div class="py-8">
+<div class="pb-8 pt-4">
     <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
         <x-gestion.encabezado titulo="Dashboard institucional" icono="grafico"

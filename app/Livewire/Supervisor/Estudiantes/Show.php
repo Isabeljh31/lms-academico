@@ -10,6 +10,7 @@ use App\Services\Asistencia\CalculadoraAsistencia;
 use App\Services\Evaluacion\CalculadoraNotas;
 use App\Services\Reportes\ProgresoAcademicoService;
 use App\Services\Usuarios\GestorCuentas;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -130,12 +131,24 @@ class Show extends Component
             'dado_de_baja_por' => $inscripcion->dadoDeBajaPor,
         ])->sortByDesc(fn (array $h) => $h['fecha'])->values();
 
+        // Por curso, no por actividad: al Supervisor no le sirve el título de cada tarea
+        // (eso es del Profesor/Estudiante), sino dónde se concentran los atrasos.
+        $pendientesPorCurso = $pendientes->groupBy(fn (array $p) => $p['curso']->id)
+            ->map(fn (Collection $grupo) => [
+                'curso' => $grupo->first()['curso'],
+                'total' => $grupo->count(),
+                'atrasadas' => $grupo->where('atrasado', true)->count(),
+                'mas_antigua' => $grupo->pluck('fecha')->filter()->min(),
+            ])
+            ->sortByDesc(fn (array $g) => [$g['atrasadas'], $g['total']])
+            ->values();
+
         return view('livewire.supervisor.estudiantes.show', [
             'cursosConMetricas' => $cursosConMetricas,
             'riesgoNivel' => $riesgo['nivel'],
             'riesgoMotivos' => $riesgo['motivos'],
             'historial' => $historial,
-            'proximasEntregas' => $pendientes->sortBy(fn ($p) => $p['fecha'] ?? now()->addYears(10))->take(5)->values(),
+            'pendientesPorCurso' => $pendientesPorCurso,
             'totalPendientes' => $pendientes->count(),
             'usuarioEditar' => $this->estudiante,
         ])->title("{$this->estudiante->name} - LearnUp");
