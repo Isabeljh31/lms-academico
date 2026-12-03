@@ -127,6 +127,7 @@ class Detalle extends Component
             return;
         }
 
+
         $this->validate([
             'archivo' => SubidorArchivos::reglas($this->tarea->formatosPermitidos() ?: null, requerido: false),
             'respuestaTexto' => ['nullable', 'string', 'max:10000'],
@@ -136,6 +137,16 @@ class Detalle extends Component
             'enlace.url' => 'El enlace debe empezar con http:// o https://.',
             ...SubidorArchivos::mensajes('archivo'),
         ]);
+
+        if ($this->tarea->esGrupal() && $this->tarea->entregas()
+            ->whereIn('estudiante_id', $this->miGrupo->estudiantes()->select('users.id'))
+            ->where('estado', 'calificado')
+            ->exists()) {
+            $this->addError('archivo', 'Un integrante del grupo ya tiene una entrega calificada. Pide a tu profesor que revise la entrega antes de reenviarla.');
+
+            return;
+        }
+
 
         if (! $this->archivo && trim($this->respuestaTexto) === '' && trim($this->enlace) === '') {
             $this->addError('archivo', 'Adjunta un archivo, escribe una respuesta o agrega un enlace.');
