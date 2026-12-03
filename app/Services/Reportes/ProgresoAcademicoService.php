@@ -90,7 +90,7 @@ class ProgresoAcademicoService
     /**
      * ERS RF-66: porcentaje de avance (0–100) del estudiante en el curso.
      */
-    
+
     public function avance(User $estudiante, Curso $curso): int
     {
         $tareas = $curso->tareas()
@@ -357,24 +357,24 @@ class ProgresoAcademicoService
                 ->visiblesParaEstudiante()
                 ->with(['resultados' => fn ($q) => $q->where('estudiante_id', $estudiante->id)])
                 ->get();
-
-            // La próxima entrega es la siguiente fecha futura sin entregar.
-            $proximaTarea = $tareas
-                ->filter(fn ($tarea) => $tarea->entregas->isEmpty() && $tarea->fecha_entrega->isFuture())
+            $tareasPendientes = $tareas->filter(
+                fn (Tarea $tarea) => $tarea->entregas->isEmpty()
+                    || $tarea->entregas->contains('estado', 'devuelto')
+            );
+            $proximaTarea = $tareasPendientes
+                ->filter(fn (Tarea $tarea) => $tarea->fecha_entrega->isFuture())
                 ->sortBy('fecha_entrega')
                 ->first();
 
-            foreach ($tareas as $tarea) {
-                if ($tarea->entregas->isEmpty()) {
-                    $pendientes->push([
-                        'tipo' => 'tarea',
-                        'titulo' => $tarea->titulo,
-                        'curso' => $curso,
-                        'fecha' => $tarea->fecha_entrega,
-                        'atrasado' => $tarea->estaVencida(),
-                        'url' => route('cursos.tareas.show', [$curso, $tarea]),
-                    ]);
-                }
+            foreach ($tareasPendientes as $tarea) {
+                $pendientes->push([
+                    'tipo' => 'tarea',
+                    'titulo' => $tarea->titulo,
+                    'curso' => $curso,
+                    'fecha' => $tarea->fecha_entrega,
+                    'atrasado' => $tarea->estaVencida(),
+                    'url' => route('cursos.tareas.show', [$curso, $tarea]),
+                ]);
             }
 
             foreach ($quizzes as $quiz) {
