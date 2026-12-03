@@ -230,6 +230,15 @@ class Index extends Component
 
         Gate::authorize('gestionar', $grupo);
 
+        if ($this->curso->tareas()->where('grupo_asignado_id', $grupo->id)->exists()) {
+            $this->avisar(
+                'Este grupo tiene tareas asignadas. Revisa la asignación de esas tareas antes de eliminarlo.',
+                'error'
+            );
+
+            return;
+        }
+
         $estudiantes = $grupo->estudiantes->modelKeys();
         $entregas = Entrega::where('grupo_id', $grupo->id)->pluck('id')->all();
 
