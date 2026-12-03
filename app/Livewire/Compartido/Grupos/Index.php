@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Compartido\Grupos;
 
+use App\Models\BitacoraAuditoria;
 use App\Models\Curso;
 use App\Models\Entrega;
 use App\Models\Grupo;
@@ -265,7 +266,7 @@ class Index extends Component
 
         DB::transaction(function () use ($grupo, $estudiantes, $entregas, $motivo) {
             if ($entregas !== []) {
-                \App\Models\BitacoraAuditoria::create([
+                BitacoraAuditoria::create([
                     'ejecutado_por' => auth()->id(),
                     'tipo_evento' => 'eliminacion_grupo',
                     'curso_id' => $this->curso->id,
@@ -353,14 +354,49 @@ class Index extends Component
         abort_if($this->deshacer === null, 404);
 
         if ($this->deshacer['tipo'] === 'mover') {
-            $matriculados = $this->curso->inscripcionesActivas()->whereIn('estudiante_id', array_keys($this->deshacer['previos']))->pluck('estudiante_id');
-            $existentes = $this->curso->grupos()->pluck('id');
-            DB::transaction(function () use ($matriculados, $existentes) {
+            $matriculados = $this->curso->inscripcionesActivas()
+                ->whereIn('estudiante_id', array_keys($this->deshacer['previos']))
+                ->pluck('estudiante_id');
+
+            $restaurado = DB::transaction(function () use ($matriculados): bool {
+                $grupos = $this->curso->grupos()->get()->keyBy('id');
+                $maximo = $this->curso->fresh()->tamano_maximo_grupo;
+
+                if ($maximo !== null) {
+                    $destinos = $matriculados->groupBy(
+                        fn ($estudianteId) => $this->deshacer['previos'][$estudianteId] ?? ''
+                    );
+
+                    foreach ($destinos as $grupoId => $estudiantes) {
+                        $grupo = $grupos->get($grupoId);
+
+                        if ($grupo === null) {
+                            continue;
+                        }
+
+                        $quedarian = $grupo->estudiantes()
+                            ->whereNotIn('users.id', $matriculados)
+                            ->count() + $estudiantes->count();
+
+                        if ($quedarian > $maximo) {
+                            $this->avisar("No se puede deshacer el movimiento. {$grupo->nombre} admite como máximo {$maximo} integrantes.", 'error');
+
+                            return false;
+                        }
+                    }
+                }
+
                 foreach ($matriculados as $estudianteId) {
                     $previo = $this->deshacer['previos'][$estudianteId] ?? null;
-                    $this->asignarA([$estudianteId], $existentes->contains($previo) ? $previo : null);
+                    $this->asignarA([$estudianteId], $grupos->has($previo) ? $previo : null);
                 }
+
+                return true;
             });
+
+            if (! $restaurado) {
+                return;
+            }
         } else {
             DB::transaction(function () {
                 $nombre = $this->deshacer['nombre'];
