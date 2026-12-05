@@ -89,6 +89,7 @@ class Curso extends Model
             'usa_asistencia' => 'boolean',
             'tamano_maximo_grupo' => 'integer',
             'tiene_practicas_campo' => 'boolean',
+            'alerta_esquema_enviada' => 'boolean',
             'horario_bloques' => 'array',
         ];
     }

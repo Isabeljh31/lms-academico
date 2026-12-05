@@ -1,5 +1,5 @@
 <div class="pb-8 pt-4">
-    <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
 
         <x-gestion.encabezado titulo="Importar profesores" icono="subir"
             descripcion="Crea cuentas de docente en bloque desde un libro de Excel (.xlsx) o un archivo CSV. Cada cuenta recibe una contraseña temporal y un correo de bienvenida." />
@@ -66,7 +66,7 @@ Carlos,Mendoza Ríos,07123456,c.mendoza@escuela.edu.pe,1990,Comunicación,</pre>
         @else
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <x-gestion.indicador etiqueta="Cuentas creadas" :valor="count($creados)" icono="check-circulo" tono="exito" />
-                <x-gestion.indicador etiqueta="Omitidas (ya existían)" :valor="count($omitidos)" icono="info" tono="cafe" />
+                <x-gestion.indicador etiqueta="Omitidas (ya existían)" :valor="count($omitidos)" icono="info" tono="mostaza" />
                 <x-gestion.indicador etiqueta="Filas con error" :valor="count($errores)" icono="alerta" tono="alerta" />
             </div>
 

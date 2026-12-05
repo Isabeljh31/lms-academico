@@ -68,7 +68,7 @@ class RevisionPantallasTest extends TestCase
             'P mensajería (selector)' => ['profesor', 'mensajeria.selector', [], 'Curso de prueba'],
             'P mensajería' => ['profesor', 'cursos.mensajeria', ['curso'], 'Mensaje'],
             'P resumen bot' => ['profesor', 'bot.resumen', [], 'Resumen'],
-            'S panel' => ['supervisor', 'dashboard', [], 'Tasa de finalización'],
+            'S panel' => ['supervisor', 'dashboard', [], 'Nuevos estudiantes'],
             'S usuarios' => ['supervisor', 'supervisor.estudiantes.index', [], 'Estudiantes'],
             'S importar' => ['supervisor', 'supervisor.estudiantes.importar', [], 'Formato del archivo'],
             'S profesores' => ['supervisor', 'supervisor.profesores.index', [], 'Profesores y carga académica'],

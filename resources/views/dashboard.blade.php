@@ -25,8 +25,11 @@
             </div>
         </div>
     @else
-        {{-- Profesor / Supervisor: ERS RF-88 y RF-90 --}}
-        @if (auth()->user()->hasAnyRole(['profesor', 'supervisor']))
+        {{-- Profesor: ERS RF-88. Supervisor: el Dashboard institucional es también
+             su panel de inicio (ver app/Livewire/Supervisor/DashboardInstitucional). --}}
+        @if (auth()->user()->hasRole('supervisor'))
+            <livewire:supervisor.dashboard-institucional.index />
+        @elseif (auth()->user()->hasRole('profesor'))
             <livewire:compartido.reportes.panel-gestion />
         @else
             <div class="py-8">

@@ -10,6 +10,7 @@ use App\Models\Inscripcion;
 use App\Models\User;
 use App\Services\Asistencia\CalculadoraAsistencia;
 use App\Services\Evaluacion\CalculadoraNotas;
+use App\Services\HojasCalculo\LibroXlsx;
 use App\Services\Reportes\ProgresoAcademicoService;
 use App\Services\Usuarios\GestorCuentas;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Directorio de estudiantes (solo Supervisor).
@@ -84,6 +86,57 @@ class Index extends Component
     public function mount(): void
     {
         Gate::authorize('verListado', User::class);
+    }
+
+    /**
+     * Exporta el directorio a Excel (respeta Buscar y Estado; no la vista por
+     * sede/facultad, para no obligar a elegirlas antes de poder exportar).
+     */
+    public function exportarExcel(): StreamedResponse
+    {
+        Gate::authorize('verListado', User::class);
+
+        $busqueda = $this->normalizar(trim($this->busqueda));
+
+        $estudiantes = User::role(Rol::Estudiante->value)
+            ->when($this->filtroEstado === 'activo', fn ($q) => $q->where('activo', true))
+            ->when($this->filtroEstado === 'inactivo', fn ($q) => $q->where('activo', false))
+            ->with(['sede', 'facultad'])
+            ->withCount(['inscripciones' => fn ($q) => $q->where('estado', 'activo')->where('activo_local', true)])
+            ->orderBy('apellidos')->orderBy('nombres')
+            ->get()
+            ->when($busqueda !== '', fn ($coll) => $coll->filter(fn (User $u) => $this->coincide($u->name, $busqueda)
+                || $this->coincide($u->email, $busqueda)
+                || $this->coincide($u->dni, $busqueda)
+                || $this->coincide($u->codigo, $busqueda)
+            ));
+
+        $libro = new LibroXlsx('Estudiantes');
+        $hoja = $libro->hoja('Estudiantes')
+            ->titulo('Directorio de estudiantes', 'Generado el '.now()->formatoFechaHora().' por '.auth()->user()->name)
+            ->encabezados(['Código', 'Nombres', 'Apellidos', 'DNI', 'Correo', 'Sede', 'Facultad', 'Estado', 'Primer ingreso pendiente', 'Matrículas activas', 'Registrado el'], fijar: true);
+
+        foreach ($estudiantes as $estudiante) {
+            $hoja->fila([
+                $estudiante->codigo ?? '',
+                $estudiante->nombres,
+                $estudiante->apellidos,
+                $estudiante->dni ?? '',
+                $estudiante->email,
+                $estudiante->sede?->nombre ?? '',
+                $estudiante->facultad?->nombre ?? '',
+                $estudiante->activo ? 'Activo' : 'Desactivado',
+                $estudiante->primer_login ? 'Sí' : 'No',
+                $estudiante->inscripciones_count,
+                $estudiante->created_at,
+            ]);
+        }
+
+        if ($estudiantes->isEmpty()) {
+            $hoja->fila(['', 'No hay estudiantes con los filtros aplicados.']);
+        }
+
+        return $libro->descargar('estudiantes-'.now()->format('Ymd-His').'.xlsx');
     }
 
     public function updatingBusqueda(): void

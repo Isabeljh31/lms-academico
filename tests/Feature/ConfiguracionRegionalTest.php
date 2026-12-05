@@ -14,8 +14,8 @@ use Tests\TestCase;
 use ZipArchive;
 
 /**
- * ERS RF-108: la zona horaria y el formato de fecha elegidos en
- * Configuración se aplican en toda la plataforma.
+ * ERS RF-108: la zona horaria, el formato de fecha y el nombre de la
+ * institución elegidos en Configuración se aplican en toda la plataforma.
  */
 class ConfiguracionRegionalTest extends TestCase
 {
@@ -77,6 +77,22 @@ class ConfiguracionRegionalTest extends TestCase
         unlink($ruta);
 
         $this->assertStringContainsString('formatCode="yyyy-mm-dd hh:mm"', $estilos);
+    }
+
+    public function test_el_nombre_de_la_institucion_guardado_se_muestra_en_portada_y_menus(): void
+    {
+        $escenario = $this->escenario();
+        app(ConfiguracionPlataforma::class)->guardar(['nombre_institucion' => 'Instituto Demo']);
+
+        $this->get('/')->assertSee('Instituto Demo');
+
+        $this->actingAs($escenario['supervisor'])
+            ->get(route('dashboard'))
+            ->assertSee('Instituto Demo');
+
+        $this->actingAs($escenario['profesor'])
+            ->get(route('dashboard'))
+            ->assertSee('Instituto Demo');
     }
 
     public function test_un_formato_o_zona_invalidos_guardados_usan_los_predeterminados(): void

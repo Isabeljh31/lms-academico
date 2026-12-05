@@ -6,23 +6,23 @@ use App\Models\Comunicado;
 use App\Models\Curso;
 use App\Models\Entrega;
 use App\Models\Quiz;
-use App\Models\User;
 use App\Services\Evaluacion\CalculadoraNotas;
 use Illuminate\Support\Collection;
 use Livewire\Component;
 
 /**
- * Panel de inicio de Profesor y Supervisor.
- * ERS RF-88 (Profesor): cursos a cargo, estudiantes, tareas pendientes de
- * calificar, quizzes activos y promedio general.
- * ERS RF-90 (Supervisor): estudiantes activos, profesores activos, cursos
- * activos, tasa de finalización y entregas pendientes globales.
+ * Panel de inicio del Profesor.
+ * ERS RF-88: cursos a cargo, estudiantes, tareas pendientes de calificar,
+ * quizzes activos y promedio general.
+ *
+ * El Supervisor ya no usa este componente: su panel de inicio (/dashboard)
+ * es el Dashboard institucional (ver App\Livewire\Supervisor\DashboardInstitucional).
  */
 class PanelGestion extends Component
 {
     public function mount(): void
     {
-        abort_unless(auth()->user()->hasAnyRole(['profesor', 'supervisor']), 403);
+        abort_unless(auth()->user()->hasRole('profesor'), 403);
     }
 
     /**
@@ -71,35 +71,11 @@ class PanelGestion extends Component
         ];
     }
 
-    /**
-     * Tasa de finalización: porcentaje de estudiantes con nota final
-     * aprobatoria entre los que tienen nota en cursos archivados (finalizados).
-     *
-     * @return array<string, mixed>
-     */
-    protected function datosSupervisor(CalculadoraNotas $calculadora): array
-    {
-        $finalizados = Curso::where('estado', 'archivado')->with('esquemaEvaluacion.rubros')->get();
-        $notas = $finalizados->flatMap(fn (Curso $curso) => collect(
-            $calculadora->resumenDelCurso($curso, $curso->inscripciones()->where('estado', 'activo')->pluck('estudiante_id'))
-        )->values());
-
-        return [
-            'estudiantesActivos' => User::role('estudiante')->where('activo', true)->count(),
-            'profesoresActivos' => User::role('profesor')->where('activo', true)->count(),
-            'cursosActivos' => Curso::where('estado', 'publicado')->count(),
-            'tasaFinalizacion' => $calculadora->tasaAprobacion($notas),
-            'entregasPendientes' => Entrega::where('estado', 'entregado')->count(),
-            'cursosSinEsquema' => Curso::where('estado', '!=', 'archivado')->whereDoesntHave('esquemaEvaluacion.rubros')->count(),
-            'cuentasPrimerIngreso' => User::where('primer_login', true)->where('activo', true)->count(),
-        ];
-    }
-
     protected function comunicados(): Collection
     {
         return Comunicado::activos()
             ->whereNull('curso_id')
-            ->paraRol(auth()->user()->rolPrincipal() ?? 'profesor')
+            ->paraUsuario(auth()->user())
             ->latest()
             ->take(3)
             ->get();
@@ -107,14 +83,11 @@ class PanelGestion extends Component
 
     public function render(CalculadoraNotas $calculadora)
     {
-        $esSupervisor = auth()->user()->hasRole('supervisor');
-
         return view('livewire.compartido.reportes.panel-gestion', [
-            'esSupervisor' => $esSupervisor,
             'comunicados' => $this->comunicados(),
             'comunicadosLeidos' => Comunicado::idsLeidosPor(auth()->user()),
             'notaMinima' => $calculadora->notaMinima(),
-            ...($esSupervisor ? $this->datosSupervisor($calculadora) : $this->datosProfesor($calculadora)),
+            ...$this->datosProfesor($calculadora),
         ]);
     }
 }

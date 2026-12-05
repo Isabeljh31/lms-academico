@@ -17,7 +17,7 @@
     };
 @endphp
 
-<x-gestion.pagina>
+<x-gestion.pagina ancho="profesor">
     <x-gestion.encabezado titulo="Reprogramaciones" icono="calendario"
         descripcion="Las reprogramaciones que cumplen las reglas se aplican solas; aquí decides las que quedaron en revisión y ves el registro." />
 

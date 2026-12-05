@@ -14,6 +14,7 @@ use App\Models\Tarea;
 use App\Models\User;
 use App\Services\Evaluacion\CalculadoraNotas;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -76,6 +77,35 @@ class Index extends Component
     }
 
     /**
+     * Estudiantes nuevos por mes (últimos 12 meses), para la tendencia del
+     * Dashboard: una fotografía de "cuántos hay hoy" no muestra si la
+     * institución está creciendo o estancada, que es lo que de verdad le
+     * sirve a un Supervisor en un sistema pensado para años de uso.
+     *
+     * @return array{etiquetas: list<string>, valores: list<int>}
+     */
+    protected function nuevosEstudiantesPorMes(int $meses = 12): array
+    {
+        $desde = now()->subMonths($meses - 1)->startOfMonth();
+
+        $porMes = User::role(Rol::Estudiante->value)
+            ->where('created_at', '>=', $desde)
+            ->pluck('created_at')
+            ->groupBy(fn ($fecha) => $fecha->format('Y-m'));
+
+        $etiquetas = [];
+        $valores = [];
+
+        for ($i = $meses - 1; $i >= 0; $i--) {
+            $mes = now()->subMonths($i);
+            $etiquetas[] = ucfirst($mes->translatedFormat('M Y'));
+            $valores[] = $porMes->get($mes->format('Y-m'), collect())->count();
+        }
+
+        return ['etiquetas' => $etiquetas, 'valores' => $valores];
+    }
+
+    /**
      * ERS RF-91: promedio de nota final y aprobación por curso.
      */
     protected function rendimientoPorCurso(CalculadoraNotas $calculadora): Collection
@@ -107,10 +137,18 @@ class Index extends Component
         $bajas = Inscripcion::where(fn ($q) => $q->where('estado', 'inactivo')->orWhere('activo_local', false))->count();
         $notaMinima = $calculadora->notaMinima();
         $totalNotas = NotaRubro::whereNotNull('nota')->count();
+        $rendimiento = $this->rendimientoPorCurso($calculadora);
+        // Peor promedio primero: lo que más necesita la atención del Supervisor arriba del gráfico.
+        $rendimientoGrafico = $rendimiento->sortBy(fn (array $f) => $f['promedio'] ?? 99)->take(15);
 
         return view('livewire.supervisor.dashboard-institucional.index', [
             'notaMinima' => $notaMinima,
             'usuariosPorRol' => collect(Rol::cases())->mapWithKeys(fn (Rol $rol) => [$rol->etiqueta() => User::role($rol->value)->count()]),
+            'tendenciaEstudiantes' => $this->nuevosEstudiantesPorMes(),
+            'promedioPorCursoGrafico' => [
+                'etiquetas' => $rendimientoGrafico->map(fn (array $f) => Str::limit($f['curso']->nombre, 22))->values(),
+                'valores' => $rendimientoGrafico->map(fn (array $f) => $f['promedio'])->values(),
+            ],
             'nuevosEstudiantes' => (clone $estudiantes)->where('created_at', '>=', $desde)->count(),
             'estudiantesActivos' => (clone $estudiantes)->where('activo', true)->count(),
             'estudiantesInactivos' => (clone $estudiantes)->where('activo', false)->count(),
@@ -118,7 +156,7 @@ class Index extends Component
             'cursosPorEstado' => Curso::selectRaw('estado, count(*) as total')->groupBy('estado')->pluck('total', 'estado'),
             'totalInscripciones' => $totalInscripciones,
             'tasaAbandono' => $totalInscripciones > 0 ? round($bajas / $totalInscripciones * 100, 1) : 0,
-            'rendimiento' => $this->rendimientoPorCurso($calculadora),
+            'rendimiento' => $rendimiento,
             'cursosConMasAtraso' => $this->cursosConMasAtraso(),
             'cursosSinEsquema' => Curso::count() - EsquemaEvaluacion::has('rubros')->count(),
             'distribucion' => [
@@ -135,6 +173,6 @@ class Index extends Component
                 'Rechazadas' => PropuestaBot::where('estado', 'rechazado')->count(),
             ],
             'auditoriasRecientes' => BitacoraAuditoria::with(['ejecutadoPor', 'curso'])->orderByDesc('created_at')->orderByDesc('id')->limit(5)->get(),
-        ])->title('Dashboard institucional — LearnUp');
+        ])->title('Dashboard — LearnUp');
     }
 }

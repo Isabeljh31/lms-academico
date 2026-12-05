@@ -3,6 +3,7 @@
 
         <x-gestion.encabezado titulo="Estudiantes" icono="usuarios"
             descripcion="Registra estudiantes, revisa su avance por curso y detecta riesgo de abandono a tiempo.">
+            <x-gestion.boton variante="secundario" icono="descargar" wire:click="exportarExcel" wire:loading.attr="disabled" wire:target="exportarExcel">Exportar</x-gestion.boton>
             <x-gestion.boton variante="secundario" icono="subir" :href="route('supervisor.estudiantes.importar')">Importar estudiantes</x-gestion.boton>
             <x-gestion.boton icono="usuario-mas" wire:click="abrirCrear" id="btn-crear-usuario">Nuevo estudiante</x-gestion.boton>
         </x-gestion.encabezado>
@@ -35,7 +36,7 @@
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <x-gestion.indicador etiqueta="Estudiantes" :valor="$totalEstudiantes" icono="usuarios" detalle="Cuentas registradas" />
-            <x-gestion.indicador etiqueta="Matrículas activas" :valor="$matriculasActivas" icono="libro" tono="cafe" detalle="Inscripciones vigentes" />
+            <x-gestion.indicador etiqueta="Matrículas activas" :valor="$matriculasActivas" icono="libro" tono="mostaza" detalle="Inscripciones vigentes" />
             <x-gestion.indicador etiqueta="En riesgo" :valor="$totalEnRiesgo" icono="alerta" tono="alerta" detalle="Asistencia o nota bajo el mínimo" />
             <x-gestion.indicador etiqueta="Primer ingreso pendiente" :valor="$totalPrimerIngreso" icono="llave" tono="terracota" detalle="Aún no cambian su contraseña" />
         </div>

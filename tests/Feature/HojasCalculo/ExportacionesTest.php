@@ -4,6 +4,8 @@ namespace Tests\Feature\HojasCalculo;
 
 use App\Livewire\Compartido\Cursos\LibroCalificaciones;
 use App\Livewire\Supervisor\Auditoria;
+use App\Livewire\Supervisor\Estudiantes\Index as EstudiantesIndex;
+use App\Livewire\Supervisor\Profesores\Index as ProfesoresIndex;
 use App\Models\BitacoraAuditoria;
 use App\Models\NotaRubro;
 use App\Services\HojasCalculo\HojaXlsx;
@@ -122,5 +124,55 @@ class ExportacionesTest extends TestCase
         Livewire::actingAs($ajeno)
             ->test(LibroCalificaciones::class, ['curso' => $escenario['curso']])
             ->assertForbidden();
+    }
+
+    public function test_el_directorio_de_estudiantes_se_exporta_a_excel_respetando_los_filtros(): void
+    {
+        $escenario = $this->escenario();
+        $escenario['estudiante']->update(['activo' => false]);
+        $otro = $this->usuarioConRol('estudiante');
+
+        $componente = Livewire::actingAs($escenario['supervisor'])
+            ->test(EstudiantesIndex::class)
+            ->set('filtroEstado', 'inactivo')
+            ->call('exportarExcel');
+
+        $this->assertStringEndsWith('.xlsx', $componente->effects['download']['name']);
+        $hoja = $this->partesDescargadas($componente)['xl/worksheets/sheet1.xml'];
+
+        $this->assertStringContainsString($escenario['estudiante']->email, $hoja);
+        $this->assertStringNotContainsString($otro->email, $hoja);
+    }
+
+    public function test_solo_el_supervisor_exporta_el_directorio_de_estudiantes(): void
+    {
+        $escenario = $this->escenario();
+
+        Livewire::actingAs($escenario['profesor'])->test(EstudiantesIndex::class)->assertForbidden();
+    }
+
+    public function test_el_directorio_de_profesores_se_exporta_a_excel_respetando_los_filtros(): void
+    {
+        $escenario = $this->escenario();
+        $escenario['profesor']->update(['activo' => false]);
+        $otro = $this->usuarioConRol('profesor');
+
+        $componente = Livewire::actingAs($escenario['supervisor'])
+            ->test(ProfesoresIndex::class)
+            ->set('filtroEstado', 'inactivo')
+            ->call('exportarExcel');
+
+        $this->assertStringEndsWith('.xlsx', $componente->effects['download']['name']);
+        $hoja = $this->partesDescargadas($componente)['xl/worksheets/sheet1.xml'];
+
+        $this->assertStringContainsString($escenario['profesor']->email, $hoja);
+        $this->assertStringNotContainsString($otro->email, $hoja);
+    }
+
+    public function test_solo_el_supervisor_exporta_el_directorio_de_profesores(): void
+    {
+        $escenario = $this->escenario();
+
+        Livewire::actingAs($escenario['profesor'])->test(ProfesoresIndex::class)->assertForbidden();
     }
 }

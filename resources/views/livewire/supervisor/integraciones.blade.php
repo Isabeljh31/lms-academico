@@ -1,5 +1,5 @@
 <div class="pb-8 pt-4">
-    <div class="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
 
         <x-gestion.encabezado titulo="Integración externa (API)" icono="enlace"
             descripcion="API Keys de las instituciones que sincronizan matrículas con LearnUp y registro de las solicitudes recibidas.">

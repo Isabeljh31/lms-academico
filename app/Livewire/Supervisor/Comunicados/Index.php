@@ -4,10 +4,13 @@ namespace App\Livewire\Supervisor\Comunicados;
 
 use App\Models\BitacoraAuditoria;
 use App\Models\Comunicado;
+use App\Models\Facultad;
+use App\Models\Sede;
 use App\Notifications\NuevoComunicado;
 use App\Services\Multimedia\SubidorArchivos;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -34,6 +37,10 @@ class Index extends Component
 
     public string $destinatario = 'todos';
 
+    public string $sedeId = '';
+
+    public string $facultadId = '';
+
     public string $publicarEn = '';
 
     public bool $mostrarFormulario = false;
@@ -41,6 +48,12 @@ class Index extends Component
     public function mount(): void
     {
         abort_unless(auth()->user()->hasRole('supervisor'), 403);
+    }
+
+    /** Otra sede: la facultad elegida era de la anterior. */
+    public function updatedSedeId(): void
+    {
+        $this->facultadId = '';
     }
 
     public function crearComunicado(): void
@@ -53,10 +66,16 @@ class Index extends Component
             'imagen' => SubidorArchivos::reglas(config('archivos.extensiones.imagenes'), requerido: false),
             'prioridad' => ['required', 'in:informativo,urgente'],
             'destinatario' => ['required', 'in:profesores,estudiantes,todos'],
+            // Sede/facultad son opcionales (sin ellas, el comunicado es para toda la plataforma):
+            // solo se validan como catálogo real cuando sí se elige una.
+            'sedeId' => $this->sedeId !== '' ? ['integer', Rule::exists('sedes', 'id')->where('activa', true)] : ['nullable'],
+            'facultadId' => $this->facultadId !== '' ? ['integer', Rule::exists('facultades', 'id')->where('activa', true)] : ['nullable'],
             'publicarEn' => ['nullable', 'date', 'after:now'],
         ], [
             'titulo.required' => 'Escribe el título del comunicado.',
             'contenido.required' => 'Escribe el contenido del comunicado.',
+            'sedeId.exists' => 'Elige una sede activa de la lista.',
+            'facultadId.exists' => 'Elige una facultad activa de la lista.',
             'publicarEn.after' => 'La fecha de publicación programada debe ser futura.',
             ...SubidorArchivos::mensajes('imagen'),
         ]);
@@ -72,6 +91,8 @@ class Index extends Component
             'imagen' => $imagen,
             'prioridad' => $this->prioridad,
             'destinatario' => $this->destinatario,
+            'sede_id' => $this->sedeId !== '' ? (int) $this->sedeId : null,
+            'facultad_id' => $this->facultadId !== '' ? (int) $this->facultadId : null,
             'activo' => true,
             'publicar_en' => $this->publicarEn ?: null,
             'notificado' => false,
@@ -85,10 +106,11 @@ class Index extends Component
             ejecutor: auth()->user(),
             tipoEvento: 'comunicado',
             descripcion: "Comunicado creado: \"{$comunicado->titulo}\" para {$comunicado->destinatario}"
+                .($comunicado->facultad ? ' · '.$comunicado->facultad->nombre : ($comunicado->sede ? ' · '.$comunicado->sede->nombre : ''))
                 .($comunicado->publicar_en ? ' (programado para '.$comunicado->publicar_en->formatoFechaHora().')' : '').'.',
         );
 
-        $this->reset(['titulo', 'contenido', 'imagen', 'prioridad', 'destinatario', 'publicarEn', 'mostrarFormulario']);
+        $this->reset(['titulo', 'contenido', 'imagen', 'prioridad', 'destinatario', 'sedeId', 'facultadId', 'publicarEn', 'mostrarFormulario']);
         session()->flash('estado', $comunicado->estaPublicado()
             ? 'Comunicado publicado y notificado a los destinatarios.'
             : 'Comunicado programado. Se publicará y notificará en la fecha indicada.');
@@ -131,10 +153,25 @@ class Index extends Component
         $comunicado->update(['notificado' => true]);
     }
 
+    /** Facultades para el selector: de la sede elegida, o todas (con su sede) si aún no se elige una. */
+    protected function opcionesFacultad(): array
+    {
+        return Facultad::where('activa', true)
+            ->when($this->sedeId !== '', fn ($q) => $q->where('sede_id', (int) $this->sedeId))
+            ->with('sede:id,nombre')
+            ->orderBy('nombre')
+            ->get(['id', 'nombre', 'sede_id'])
+            ->mapWithKeys(fn (Facultad $facultad) => [
+                (string) $facultad->id => $this->sedeId !== '' ? $facultad->nombre : "{$facultad->nombre} · {$facultad->sede->nombre}",
+            ])->all();
+    }
+
     public function render()
     {
         return view('livewire.supervisor.comunicados.index', [
-            'comunicados' => Comunicado::with('autor')->whereNull('curso_id')->latest()->paginate(10),
+            'comunicados' => Comunicado::with(['autor', 'sede', 'facultad'])->whereNull('curso_id')->latest()->paginate(10),
+            'opcionesSede' => Sede::where('activa', true)->orderBy('nombre')->pluck('nombre', 'id')->all(),
+            'opcionesFacultad' => $this->opcionesFacultad(),
         ])->title('Comunicados — LearnUp');
     }
 }

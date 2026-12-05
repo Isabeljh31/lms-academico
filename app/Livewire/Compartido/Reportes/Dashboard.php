@@ -5,7 +5,9 @@ namespace App\Livewire\Compartido\Reportes;
 use App\Models\Curso;
 use App\Services\Evaluacion\CalculadoraNotas;
 use App\Services\Reportes\ProgresoAcademicoService;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
@@ -17,6 +19,26 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class Dashboard extends Component
 {
+    /** Filtra, por nombre o código, la lista de "Estudiantes con bajo rendimiento" (Profesor/Supervisor). */
+    #[Url(as: 'q', except: '')]
+    public string $busqueda = '';
+
+    /**
+     * Normaliza a minúsculas sin tildes para que la búsqueda no distinga
+     * mayúsculas ni acentos (ej. "matematicas" encuentra "Matemática").
+     */
+    private function normalizar(?string $valor): string
+    {
+        return Str::of((string) $valor)->ascii()->lower()->toString();
+    }
+
+    private function coincide(?string $campo, string $busqueda): bool
+    {
+        $campo = $this->normalizar($campo);
+
+        return $campo !== '' && (str_contains($campo, $busqueda) || str_contains($busqueda, $campo));
+    }
+
     public function render(ProgresoAcademicoService $servicio, CalculadoraNotas $calculadora)
     {
         $usuario = auth()->user();
@@ -56,8 +78,17 @@ class Dashboard extends Component
 
         $filas = $cursos->map(fn (Curso $curso) => $servicio->resumenCurso($curso));
 
+        $busqueda = $this->normalizar(trim($this->busqueda));
+
+        $bajoRendimiento = $filas
+            ->flatMap(fn (array $f) => $f['bajo_rendimiento']->map(fn (array $b) => [...$b, 'curso' => $f['curso']]))
+            ->when($busqueda !== '', fn ($coll) => $coll->filter(fn (array $item) => $this->coincide($item['estudiante']->name, $busqueda)
+                || $this->coincide($item['estudiante']->codigo, $busqueda)
+            ));
+
         return view('livewire.compartido.reportes.dashboard-profesor', [
             'filas' => $filas,
+            'bajoRendimiento' => $bajoRendimiento,
             'notaMinima' => $notaMinima,
         ])->title('Reportes — LearnUp');
     }

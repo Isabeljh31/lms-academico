@@ -1,8 +1,9 @@
 <div class="pb-8 pt-4">
-    <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
 
         <x-gestion.encabezado titulo="Profesores y carga académica" icono="birrete"
             descripcion="Registra docentes, asigna cursos y supervisa el avance de sus calificaciones.">
+            <x-gestion.boton variante="secundario" icono="descargar" wire:click="exportarExcel" wire:loading.attr="disabled" wire:target="exportarExcel">Exportar</x-gestion.boton>
             <x-gestion.boton variante="secundario" icono="subir" :href="route('supervisor.profesores.importar')">Importar profesores</x-gestion.boton>
             <x-gestion.boton icono="usuario-mas" wire:click="abrirCrear">Registrar profesor</x-gestion.boton>
         </x-gestion.encabezado>
@@ -12,7 +13,7 @@
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <x-gestion.indicador etiqueta="Docentes" :valor="$totalProfesores" icono="birrete" detalle="Profesores registrados" />
-            <x-gestion.indicador etiqueta="Cursos" :valor="$totalCursos" icono="libro" tono="cafe" detalle="Cursos en el catálogo" />
+            <x-gestion.indicador etiqueta="Cursos" :valor="$totalCursos" icono="libro" tono="mostaza" detalle="Cursos en el catálogo" />
             <x-gestion.indicador etiqueta="Por calificar" :valor="$entregasTotalesPendientes" icono="reloj" tono="terracota" detalle="Entregas pendientes en la institución" />
             @if ($cursosSinProfesor > 0)
                 <x-gestion.indicador etiqueta="Sin profesor" :valor="$cursosSinProfesor" icono="escudo" tono="alerta"
@@ -99,11 +100,12 @@
                 </div>
 
                 <div class="divide-y divide-arena-medio/60 dark:divide-stone-700">
+                    @php $paletaAvatar = ['2E3A6E', '3C7A75', '8A5A17', '5A3A8C']; @endphp
                     @foreach ($profesoresConMetricas as $fila)
                         @php $prof = $fila['usuario']; $tasa = $fila['tasa_calificacion']; @endphp
                         <div wire:key="prof-{{ $prof->id }}" class="flex flex-col gap-3 px-4 py-4 lg:flex-row lg:items-center lg:gap-4">
                             <div class="flex min-w-0 items-center gap-3 lg:min-w-0 lg:flex-1">
-                                <img src="{{ $prof->fotoUrl('3C7A75') }}"
+                                <img src="{{ $prof->fotoUrl($paletaAvatar[$loop->index % count($paletaAvatar)]) }}"
                                     alt="" class="h-11 w-11 shrink-0 rounded-full border-2 border-arena-medio object-cover">
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">

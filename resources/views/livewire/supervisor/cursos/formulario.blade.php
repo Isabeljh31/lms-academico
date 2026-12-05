@@ -1,5 +1,6 @@
 <div class="pb-8 pt-4">
-    <div class="mx-auto max-w-3xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
+        <div class="mx-auto max-w-2xl space-y-6">
 
         <x-gestion.encabezado :titulo="$curso ? 'Editar curso' : 'Nuevo curso'" icono="libro"
             descripcion="Los campos con * son obligatorios. Un curso nuevo empieza como borrador hasta que tenga módulos." />
@@ -336,5 +337,6 @@
                 </x-gestion.boton>
             </div>
         </form>
+        </div>
     </div>
 </div>

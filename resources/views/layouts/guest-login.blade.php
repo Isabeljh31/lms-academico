@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'LearnUp') }}</title>
+        <title>{{ app(\App\Services\ConfiguracionPlataforma::class)->nombreInstitucion() }}</title>
 
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|fraunces:600,600i&display=swap" rel="stylesheet" />
@@ -57,7 +57,7 @@
 
                 <a href="/" wire:navigate style="position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 12px; align-self: flex-start">
                     <x-application-logo class="h-9 w-auto fill-current" style="color: var(--mostaza)" />
-                    <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: #FFFFFF">{{ config('app.name', 'LearnUp') }}</span>
+                    <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: #FFFFFF">{{ app(\App\Services\ConfiguracionPlataforma::class)->nombreInstitucion() }}</span>
                 </a>
 
                 <div style="position: relative; z-index: 1; max-width: 560px; display: flex; flex-direction: column; gap: 20px">
@@ -69,7 +69,7 @@
                     <p class="fu d3" style="margin: 0; font-size: 17px; line-height: 1.65; color: rgba(255,255,255,0.84)">Cursos, tareas, quizzes, calendario y un asistente con IA.</p>
                 </div>
 
-                <span style="position: relative; z-index: 1; font-size: 13px; color: rgba(255,255,255,0.6)">&copy; {{ now()->year }} {{ config('app.name', 'LearnUp') }}</span>
+                <span style="position: relative; z-index: 1; font-size: 13px; color: rgba(255,255,255,0.6)">&copy; {{ now()->year }} {{ app(\App\Services\ConfiguracionPlataforma::class)->nombreInstitucion() }}</span>
             </section>
 
             {{-- Panel del formulario --}}
@@ -79,7 +79,7 @@
                         <span style="width: 34px; height: 34px; border-radius: 10px; background: var(--p800); display: flex; align-items: center; justify-content: center">
                             <x-application-logo class="h-[19px] w-[19px] fill-current" style="color: var(--mostaza-suave)" />
                         </span>
-                        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--p800)">{{ config('app.name', 'LearnUp') }}</span>
+                        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--p800)">{{ app(\App\Services\ConfiguracionPlataforma::class)->nombreInstitucion() }}</span>
                     </a>
                     <a href="/" wire:navigate class="lnk" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 600; color: #55625E">
                         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>

@@ -42,6 +42,14 @@
     --lu-arena-claro: 244 241 234; /* #F4F1EA papel crema suave, un poco más tenue que el original */
     --lu-arena-medio: 230 227 217; /* #E6E3D9 borde a juego */
     --muted: #6B6963;
+
+    /* Segundo color de marca (compartido con Profesor/Estudiante): índigo sigue
+       siendo el acento estructural de Supervisor (botones, activo, foco); mostaza
+       entra solo como detalle puntual (algún KPI, algún ícono), igual que en el
+       resto de la plataforma. */
+    --mostaza: #D69A42;
+    --mostaza-suave: #F5E3C6;
+    --mostaza-oscura: #8A5A17;
 }
 
 /*

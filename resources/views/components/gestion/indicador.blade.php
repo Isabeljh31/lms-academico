@@ -14,6 +14,7 @@
         'menta' => 'bg-menta-fondo text-menta-oscuro dark:bg-stone-700 dark:text-menta-base',
         'terracota' => 'bg-arena-claro text-terracota-oscuro dark:bg-stone-700 dark:text-terracota-fondo',
         'cafe' => 'bg-arena-medio/60 text-stone-700 dark:bg-stone-700 dark:text-stone-200',
+        'mostaza' => 'bg-mostaza/15 text-mostaza-oscura dark:bg-mostaza/20 dark:text-mostaza',
         'exito' => 'bg-exito-base/15 text-exito-oscuro dark:bg-stone-700 dark:text-green-300',
         'alerta' => 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300',
     ] : [

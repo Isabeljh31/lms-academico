@@ -11,7 +11,7 @@
     ];
 @endphp
 <div class="pb-8 pt-4">
-    <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
 
         <x-gestion.alertas />
 

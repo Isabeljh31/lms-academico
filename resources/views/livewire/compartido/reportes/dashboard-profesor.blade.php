@@ -85,13 +85,22 @@
                 </div>
             </x-gestion.tarjeta>
 
-            @php $bajo = $filas->flatMap(fn ($f) => $f['bajo_rendimiento']->map(fn ($b) => [...$b, 'curso' => $f['curso']])); @endphp
             <x-gestion.tarjeta :relleno="false" titulo="Estudiantes con bajo rendimiento" :descripcion="'Rendimiento a la fecha bajo '.$notaMinima.', dos o más tareas vencidas sin entregar o, en cursos cerrados, avance menor a 50 %.'">
-                @if ($bajo->isEmpty())
-                    <div class="p-4"><x-gestion.vacio icono="check-circulo" titulo="Ningún estudiante con bajo rendimiento" /></div>
+                <div class="max-w-sm px-4 pt-4 pb-3">
+                    <label for="busqueda-bajo-rendimiento" class="sr-only">Buscar estudiante por nombre o código</label>
+                    <div class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-stone-400">
+                            <x-icono nombre="lupa" class="h-4 w-4" />
+                        </span>
+                        <x-gestion.control id="busqueda-bajo-rendimiento" type="search" class="pl-9" wire:model.live.debounce.300ms="busqueda"
+                            placeholder="Nombre o código del estudiante" />
+                    </div>
+                </div>
+                @if ($bajoRendimiento->isEmpty())
+                    <div class="p-4"><x-gestion.vacio icono="check-circulo" :titulo="$busqueda !== '' ? 'Ningún estudiante coincide con la búsqueda' : 'Ningún estudiante con bajo rendimiento'" /></div>
                 @else
                     <ul class="divide-y {{ $esAdminVista ? 'divide-arena-medio/60 dark:divide-stone-700' : 'divide-celeste/60 dark:divide-azul-borde-oscuro' }}">
-                        @foreach ($bajo as $item)
+                        @foreach ($bajoRendimiento as $item)
                             <li class="flex flex-col gap-1 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between" wire:key="bajo-{{ $item['curso']->id }}-{{ $item['estudiante']->id }}">
                                 <span class="font-medium text-stone-800 dark:text-stone-100">{{ $item['estudiante']->name }} <span class="font-normal text-stone-500">- {{ $item['curso']->nombre }}</span></span>
                                 <span class="text-xs text-stone-600 dark:text-stone-300">

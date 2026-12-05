@@ -41,7 +41,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ $title ?? (request()->routeIs('dashboard') ? 'Inicio — ' : '').config('app.name', 'LearnUp') }}</title>
+        <title>{{ $title ?? (request()->routeIs('dashboard') ? 'Inicio — ' : '').app(\App\Services\ConfiguracionPlataforma::class)->nombreInstitucion() }}</title>
 
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|jetbrains-mono:400,500&display=swap" rel="stylesheet" />
@@ -51,7 +51,7 @@
     <body class="tema-profesor min-h-screen overflow-x-clip bg-[var(--mint)] font-sans text-[var(--ink)] antialiased">
         <header class="sticky top-0 z-30 border-b border-[var(--sec2)] bg-white">
             <div class="mx-auto flex h-16 w-full max-w-[1600px] items-center gap-4 px-4 sm:px-6 lg:px-8">
-                <a href="{{ route('dashboard') }}" wire:navigate class="shrink-0 rounded-md text-xl font-extrabold leading-none text-[var(--p700)] {{ $enfoque }}">LearnUp</a>
+                <a href="{{ route('dashboard') }}" wire:navigate class="shrink-0 rounded-md text-xl font-extrabold leading-none text-[var(--p700)] {{ $enfoque }}">{{ app(\App\Services\ConfiguracionPlataforma::class)->nombreInstitucion() }}</a>
 
                 {{-- Navegación: en escritorio ancho va en la barra; por debajo, en una segunda fila desplazable. --}}
                 <nav role="navigation" aria-label="Navegación principal" class="contents">

@@ -38,7 +38,7 @@ class Configuracion extends Component
 
         $this->botActivo = $configuracion->botActivo();
         $this->notaMinima = (string) $configuracion->notaMinimaAprobatoria();
-        $this->nombreInstitucion = (string) $configuracion->obtener('nombre_institucion');
+        $this->nombreInstitucion = $configuracion->nombreInstitucion();
         $this->zonaHoraria = (string) $configuracion->obtener('zona_horaria');
         $this->formatoFecha = (string) $configuracion->obtener('formato_fecha');
     }

@@ -89,7 +89,7 @@ class EnlaceRemotoMatrizRolesTest extends TestCase
     }
 
     #[DataProvider('matriz')]
-    public function test_guardar_y_quitar_el_enlace_del_curso_segun_el_rol(string $rol, bool $lee, bool $edita): void
+    public function test_guardar_y_quitar_el_enlace_del_curso_segun_el_rol(string $rol, bool $lee, bool $edita, bool $unirse, int $estado): void
     {
         $usuario = $this->usuario($rol);
         $curso = $this->escenario['curso'];
@@ -112,7 +112,7 @@ class EnlaceRemotoMatrizRolesTest extends TestCase
     }
 
     #[DataProvider('matriz')]
-    public function test_enlace_propio_de_la_clase_segun_el_rol(string $rol, bool $lee, bool $edita): void
+    public function test_enlace_propio_de_la_clase_segun_el_rol(string $rol, bool $lee, bool $edita, bool $unirse, int $estado): void
     {
         $usuario = $this->usuario($rol);
         $enlaces = app(EnlacesClaseRemota::class);

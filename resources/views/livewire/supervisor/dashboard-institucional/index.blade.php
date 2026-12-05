@@ -4,13 +4,20 @@
         'cambio_nota' => 'lapiz', 'creacion_cuenta' => 'usuario-mas', 'baja_estudiante' => 'prohibido',
         'matricula_api' => 'enlace', 'matricula_manual' => 'usuario-mas', 'modificacion_esquema' => 'grafico',
     ];
+    // Paleta de las gráficas: mismos tonos de marca del tema Supervisor, en hex
+    // literal porque Chart.js pinta en <canvas> y no resuelve var(--css).
+    $colorEstado = ['borrador' => '#B2967D', 'publicado' => '#2E3A6E', 'despublicado' => '#8A5A17', 'archivado' => '#3F6B4A'];
+    $colorNotas = ['#6B9E78', '#5C6BA8', '#D69A42', '#B2604A'];
 @endphp
 
 <div class="pb-8 pt-4">
-    <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
 
-        <x-gestion.encabezado titulo="Dashboard institucional" icono="grafico"
+        <x-gestion.encabezado titulo="Dashboard" icono="grafico"
             descripcion="Indicadores académicos y reportes administrativos de toda la plataforma.">
+            <x-gestion.boton variante="secundario" tamano="sm" icono="usuario-mas" :href="route('supervisor.estudiantes.index')">Usuarios</x-gestion.boton>
+            <x-gestion.boton variante="secundario" tamano="sm" icono="libro" :href="route('cursos.index')">Cursos</x-gestion.boton>
+            <x-gestion.boton variante="secundario" tamano="sm" icono="escudo" :href="route('supervisor.auditoria')">Auditoría</x-gestion.boton>
             <label for="periodo" class="sr-only">Período</label>
             <x-gestion.control tipo="select" id="periodo" class="!w-auto" wire:model.live="periodo">
                 <option value="7">Últimos 7 días</option>
@@ -22,7 +29,7 @@
 
         <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <x-gestion.indicador etiqueta="Nuevos estudiantes" :valor="$nuevosEstudiantes" icono="usuario-mas" :detalle="'En los últimos '.$periodo.' días'" />
-            <x-gestion.indicador etiqueta="Estudiantes activos / inactivos" :valor="$estudiantesActivos.' / '.$estudiantesInactivos" icono="usuarios" tono="cafe" />
+            <x-gestion.indicador etiqueta="Estudiantes activos / inactivos" :valor="$estudiantesActivos.' / '.$estudiantesInactivos" icono="usuarios" tono="mostaza" />
             <x-gestion.indicador etiqueta="Cursos completados" :valor="$cursosPorEstado['archivado'] ?? 0" icono="archivo" tono="exito" detalle="Cursos archivados" />
             <x-gestion.indicador etiqueta="Tasa de abandono" :valor="$tasaAbandono.' %'" icono="prohibido" :tono="$tasaAbandono > 20 ? 'alerta' : 'terracota'"
                 :detalle="'Bajas sobre '.$totalInscripciones.' matrículas'" />
@@ -40,30 +47,93 @@
                 </ul>
             </x-gestion.tarjeta>
             <x-gestion.tarjeta titulo="Cursos por estado">
-                <ul class="space-y-2 text-sm">
-                    @foreach ($etiquetasEstado as $estado => $etiqueta)
-                        <li class="flex justify-between"><span class="text-stone-600 dark:text-stone-300">{{ $etiqueta }}</span><strong>{{ $cursosPorEstado[$estado] ?? 0 }}</strong></li>
-                    @endforeach
-                    <li class="flex justify-between border-t border-arena-medio pt-2 dark:border-stone-700">
-                        <span class="text-stone-600 dark:text-stone-300">Sin esquema de evaluación</span><strong class="{{ $cursosSinEsquema > 0 ? 'text-terracota-oscuro' : '' }}">{{ $cursosSinEsquema }}</strong>
-                    </li>
-                </ul>
+                @if (array_sum($cursosPorEstado->all()) === 0)
+                    <p class="text-sm text-stone-500">Aún no hay cursos registrados.</p>
+                @else
+                    <div wire:ignore
+                        x-data="{
+                            init() {
+                                new window.Chart(this.$refs.grafico, {
+                                    type: 'doughnut',
+                                    data: {
+                                        labels: @js(array_values($etiquetasEstado)),
+                                        datasets: [{ data: @js(collect($etiquetasEstado)->keys()->map(fn ($e) => $cursosPorEstado[$e] ?? 0)->values()), backgroundColor: @js(array_values($colorEstado)) }],
+                                    },
+                                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } },
+                                });
+                            },
+                        }" class="h-48">
+                        <canvas x-ref="grafico" aria-label="Gráfico de cursos por estado" role="img"></canvas>
+                    </div>
+                @endif
+                <p class="mt-3 flex justify-between border-t border-arena-medio pt-2 text-sm dark:border-stone-700">
+                    <span class="text-stone-600 dark:text-stone-300">Sin esquema de evaluación</span><strong class="{{ $cursosSinEsquema > 0 ? 'text-terracota-oscuro' : '' }}">{{ $cursosSinEsquema }}</strong>
+                </p>
             </x-gestion.tarjeta>
             <x-gestion.tarjeta titulo="Distribución de notas por rubro" :descripcion="$totalNotas.' notas registradas - mínima aprobatoria '.$notaMinima">
                 @if ($totalNotas === 0)
                     <p class="text-sm text-stone-500">Aún no hay notas registradas.</p>
                 @else
-                    <div class="space-y-2">
-                        @foreach ($distribucion as $rango => $cantidad)
-                            @php $pct = (int) round($cantidad / $totalNotas * 100); @endphp
-                            <div class="flex items-center gap-2 text-xs">
-                                <span class="w-24 shrink-0 text-stone-600 dark:text-stone-300">{{ $rango }}</span>
-                                <div class="h-2.5 flex-1 overflow-hidden rounded-full bg-arena-claro dark:bg-stone-700">
-                                    <div class="h-full rounded-full {{ $loop->last ? 'bg-terracota-oscuro' : 'bg-menta-oscuro' }}" style="width: {{ $pct }}%"></div>
-                                </div>
-                                <span class="w-16 shrink-0 text-right text-stone-500">{{ $cantidad }} ({{ $pct }} %)</span>
-                            </div>
-                        @endforeach
+                    <div wire:ignore
+                        x-data="{
+                            init() {
+                                new window.Chart(this.$refs.grafico, {
+                                    type: 'bar',
+                                    data: {
+                                        labels: @js(array_keys($distribucion)),
+                                        datasets: [{ data: @js(array_values($distribucion)), backgroundColor: @js($colorNotas) }],
+                                    },
+                                    options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: { precision: 0 } } } },
+                                });
+                            },
+                        }" class="h-48">
+                        <canvas x-ref="grafico" aria-label="Gráfico de distribución de notas" role="img"></canvas>
+                    </div>
+                @endif
+            </x-gestion.tarjeta>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <x-gestion.tarjeta titulo="Estudiantes nuevos por mes" descripcion="Últimos 12 meses: así se ve si la institución está creciendo.">
+                <div wire:ignore
+                    x-data="{
+                        init() {
+                            new window.Chart(this.$refs.grafico, {
+                                type: 'line',
+                                data: {
+                                    labels: @js($tendenciaEstudiantes['etiquetas']),
+                                    datasets: [{ label: 'Estudiantes nuevos', data: @js($tendenciaEstudiantes['valores']), borderColor: '#2E3A6E', backgroundColor: 'rgba(46,58,110,0.12)', fill: true, tension: 0.3 }],
+                                },
+                                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { precision: 0 } } } },
+                            });
+                        },
+                    }" class="h-64">
+                    <canvas x-ref="grafico" aria-label="Gráfico de estudiantes nuevos por mes" role="img"></canvas>
+                </div>
+            </x-gestion.tarjeta>
+
+            <x-gestion.tarjeta titulo="Promedio por curso" descripcion="De menor a mayor: los cursos que más necesitan atención aparecen primero.">
+                @if ($promedioPorCursoGrafico['etiquetas']->isEmpty())
+                    <p class="text-sm text-stone-500">No hay cursos con notas registradas todavía.</p>
+                @else
+                    <div wire:ignore
+                        x-data="{
+                            init() {
+                                new window.Chart(this.$refs.grafico, {
+                                    type: 'bar',
+                                    data: {
+                                        labels: @js($promedioPorCursoGrafico['etiquetas']),
+                                        datasets: [{
+                                            label: 'Promedio',
+                                            data: @js($promedioPorCursoGrafico['valores']),
+                                            backgroundColor: @js($promedioPorCursoGrafico['valores']->map(fn ($v) => $v !== null && $v < $notaMinima ? '#B2604A' : '#2E3A6E')),
+                                        }],
+                                    },
+                                    options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { min: 0, max: 20 } } },
+                                });
+                            },
+                        }" style="height: {{ max(192, $promedioPorCursoGrafico['etiquetas']->count() * 28) }}px">
+                        <canvas x-ref="grafico" aria-label="Gráfico de promedio por curso" role="img"></canvas>
                     </div>
                 @endif
             </x-gestion.tarjeta>

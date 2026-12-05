@@ -61,6 +61,17 @@ export default {
                     base: '#6B9E78',
                     oscuro: '#3F6B4A',
                 },
+                // Segundo color de marca, compartido por los tres roles (ver
+                // resources/css/app.css, bloques .tema-profesor y .tema-supervisor):
+                // registrado como color real (no variable `--lu-*`) porque su hex no
+                // cambia por rol, y así los modificadores de opacidad (bg-mostaza/15)
+                // funcionan — a diferencia de bg-[var(--mostaza)]/15, que Tailwind no
+                // puede resolver porque no reconoce una var() cruda como color.
+                mostaza: {
+                    DEFAULT: '#D69A42',
+                    suave: '#F5E3C6',
+                    oscura: '#8A5A17',
+                },
 
                 // Paleta "azul corporativo" — rol Estudiante (rediseño
                 // 2026-09-16, guiado por /DISEñO FIGMA). Reemplaza los tonos
