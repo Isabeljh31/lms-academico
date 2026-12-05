@@ -11,7 +11,7 @@ use Livewire\WithPagination;
  * Historial de comunicados institucionales del usuario (extensión fuera del
  * ERS): antes solo aparecían resumidos dentro del Inicio; ahora tienen su
  * propio apartado en la navegación, al costado de Calendario. Cada quien ve
- * solo los suyos vía Comunicado::paraRol().
+ * solo los suyos vía Comunicado::paraUsuario().
  */
 #[Layout('layouts.app')]
 class Index extends Component
@@ -33,9 +33,8 @@ class Index extends Component
     public function render()
     {
         $usuario = auth()->user();
-        $rol = $usuario->getRoleNames()->first();
 
-        $base = fn () => Comunicado::activos()->whereNull('curso_id')->paraRol($rol);
+        $base = fn () => Comunicado::activos()->whereNull('curso_id')->paraUsuario($usuario);
 
         $conteo = $base()->toBase()
             ->selectRaw("count(*) as total, sum(case when prioridad = 'urgente' then 1 else 0 end) as urgentes")

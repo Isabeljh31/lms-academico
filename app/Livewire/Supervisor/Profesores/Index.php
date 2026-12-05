@@ -8,6 +8,7 @@ use App\Livewire\Supervisor\Profesores\Concerns\GestionaProfesor;
 use App\Models\Curso;
 use App\Models\Entrega;
 use App\Models\User;
+use App\Services\HojasCalculo\LibroXlsx;
 use App\Services\Multimedia\SubidorArchivos;
 use App\Services\Usuarios\GestorCuentas;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -16,6 +17,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Directorio de profesores (Supervisor): alta, carga docente y asignación
@@ -66,6 +68,53 @@ class Index extends Component
     public function mount(): void
     {
         abort_unless(auth()->user()->hasRole('supervisor'), 403);
+    }
+
+    /** Exporta el directorio a Excel (respeta Buscar y Estado). */
+    public function exportarExcel(): StreamedResponse
+    {
+        abort_unless(auth()->user()->hasRole('supervisor'), 403);
+
+        $busqueda = $this->normalizar(trim($this->busqueda));
+
+        $profesores = User::role(Rol::Profesor->value)
+            ->when($this->filtroEstado !== '', fn ($q) => $q->where('activo', $this->filtroEstado === 'activo'))
+            ->with(['sede', 'facultad'])
+            ->withCount('cursosComoProfesor')
+            ->orderBy('apellidos')->orderBy('nombres')
+            ->get()
+            ->when($busqueda !== '', fn ($coll) => $coll->filter(fn (User $prof) => $this->coincide($prof->name, $busqueda)
+                || $this->coincide($prof->email, $busqueda)
+                || $this->coincide($prof->codigo, $busqueda)
+                || $this->coincide($prof->especialidad, $busqueda)
+            ));
+
+        $libro = new LibroXlsx('Profesores');
+        $hoja = $libro->hoja('Profesores')
+            ->titulo('Directorio de profesores', 'Generado el '.now()->formatoFechaHora().' por '.auth()->user()->name)
+            ->encabezados(['Código', 'Nombres', 'Apellidos', 'DNI', 'Correo', 'Especialidad', 'Sede', 'Facultad', 'Estado', 'Cursos a cargo', 'Registrado el'], fijar: true);
+
+        foreach ($profesores as $prof) {
+            $hoja->fila([
+                $prof->codigo ?? '',
+                $prof->nombres,
+                $prof->apellidos,
+                $prof->dni ?? '',
+                $prof->email,
+                $prof->especialidad ?? '',
+                $prof->sede?->nombre ?? '',
+                $prof->facultad?->nombre ?? '',
+                $prof->activo ? 'Activo' : 'Desactivado',
+                $prof->cursos_como_profesor_count,
+                $prof->created_at,
+            ]);
+        }
+
+        if ($profesores->isEmpty()) {
+            $hoja->fila(['', 'No hay profesores con los filtros aplicados.']);
+        }
+
+        return $libro->descargar('profesores-'.now()->format('Ymd-His').'.xlsx');
     }
 
     public function updatingBusqueda(): void

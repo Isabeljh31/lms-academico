@@ -338,7 +338,7 @@ class PanelProfesor
      */
     public function comunicados(string $filtro, int $cantidad): array
     {
-        $base = fn () => Comunicado::activos()->whereNull('curso_id')->paraRol('profesor');
+        $base = fn () => Comunicado::activos()->whereNull('curso_id')->paraUsuario(auth()->user());
 
         $conteo = $base()->toBase()
             ->selectRaw("count(*) as total, sum(case when prioridad = 'urgente' then 1 else 0 end) as urgentes")

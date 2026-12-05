@@ -14,7 +14,7 @@
     $cuerpo = 'divide-y divide-arena-medio/60 dark:divide-stone-700';
 @endphp
 
-<x-gestion.pagina>
+<x-gestion.pagina ancho="profesor">
     <x-gestion.encabezado titulo="Sedes, salones y facultades" icono="base-datos"
         descripcion="Catálogo de sedes, facultades, tipos de salón y salones. Cada curso presencial se asigna a una sede (y facultad) y sus clases usan estos salones." />
 

@@ -1,12 +1,40 @@
 <div class="pb-8 pt-4">
-    <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
 
         <x-gestion.encabezado titulo="Riesgo de abandono y participación" icono="alerta"
             descripcion="Estudiantes de cursos en marcha con asistencia menor a 50 % o rendimiento a la fecha bajo la nota mínima aprobatoria, e indicadores de participación." />
 
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <x-gestion.campo etiqueta="Buscar" nombre="busqueda-riesgo">
+                <div class="relative">
+                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-stone-400">
+                        <x-icono nombre="lupa" class="h-4 w-4" />
+                    </span>
+                    <x-gestion.control id="busqueda-riesgo" type="search" class="pl-9" wire:model.live.debounce.300ms="busqueda"
+                        placeholder="Nombre o código del estudiante" />
+                </div>
+            </x-gestion.campo>
+            <x-gestion.campo etiqueta="Sede" nombre="filtroSede">
+                <x-gestion.control tipo="select" id="filtroSede" wire:model.live="filtroSede">
+                    <option value="">Todas las sedes</option>
+                    @foreach ($opcionesSede as $id => $nombre)
+                        <option value="{{ $id }}">{{ $nombre }}</option>
+                    @endforeach
+                </x-gestion.control>
+            </x-gestion.campo>
+            <x-gestion.campo etiqueta="Facultad" nombre="filtroFacultad">
+                <x-gestion.control tipo="select" id="filtroFacultad" wire:model.live="filtroFacultad">
+                    <option value="">Todas las facultades</option>
+                    @foreach ($opcionesFacultad as $id => $nombre)
+                        <option value="{{ $id }}">{{ $nombre }}</option>
+                    @endforeach
+                </x-gestion.control>
+            </x-gestion.campo>
+        </div>
+
         <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <x-gestion.indicador etiqueta="Estudiantes activos" :valor="$totalEstudiantes" icono="usuarios" />
-            <x-gestion.indicador etiqueta="Cursos por estudiante" :valor="$promedioInscripciones" icono="libro" tono="cafe" detalle="Promedio de matrículas activas" />
+            <x-gestion.indicador etiqueta="Cursos por estudiante" :valor="$promedioInscripciones" icono="libro" tono="mostaza" detalle="Promedio de matrículas activas" />
             <x-gestion.indicador etiqueta="Mensajes" :valor="$totalMensajes" icono="sobre" tono="menta" detalle="Enviados en la plataforma" />
             <x-gestion.indicador etiqueta="Asistente de IA" :valor="$totalInteraccionesIA" icono="chat" tono="menta" detalle="Conversaciones iniciadas" />
         </div>

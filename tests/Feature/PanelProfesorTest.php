@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\Compartido\Reportes\PanelGestion;
 use App\Livewire\Estudiante\PanelInicio;
 use App\Livewire\Profesor\Panel;
+use App\Livewire\Supervisor\DashboardInstitucional\Index as DashboardInstitucional;
 use App\Models\Comunicado;
 use App\Models\Curso;
 use App\Models\Entrega;
@@ -98,7 +99,7 @@ class PanelProfesorTest extends TestCase
             ->assertSee('>JC</span>', false);
     }
 
-    public function test_el_estudiante_puro_comparte_el_layout_nuevo_y_el_supervisor_sigue_con_su_panel_de_siempre(): void
+    public function test_el_estudiante_puro_comparte_el_layout_nuevo_y_el_supervisor_ve_su_dashboard_como_panel_de_inicio(): void
     {
         $escenario = $this->escenario();
 
@@ -109,11 +110,14 @@ class PanelProfesorTest extends TestCase
             ->assertDontSee('sidebarAbierto')
             ->assertSee('Navegación principal');
 
+        // El Dashboard institucional es también el panel de inicio del Supervisor
+        // (/dashboard): ya no hay una pantalla "Panel" aparte para este rol.
         $this->actingAs($escenario['supervisor'])->get(route('dashboard'))
             ->assertOk()
-            ->assertSeeLivewire(PanelGestion::class)
+            ->assertSeeLivewire(DashboardInstitucional::class)
             ->assertDontSeeLivewire(Panel::class)
-            ->assertSee('Tasa de finalización')
+            ->assertDontSeeLivewire(PanelGestion::class)
+            ->assertSee('Nuevos estudiantes')
             ->assertDontSee('Navegación principal');
     }
 

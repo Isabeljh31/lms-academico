@@ -30,7 +30,7 @@ class ExportadorLibroCalificaciones
         $curso->loadMissing(['esquemaEvaluacion.rubros', 'profesor', 'profesoresAdicionales']);
         $rubros = $curso->esquemaEvaluacion?->rubros ?? collect();
         $notaMinima = $this->calculadora->notaMinima();
-        $institucion = app(ConfiguracionPlataforma::class)->obtener('nombre_institucion') ?: 'LearnUp';
+        $institucion = app(ConfiguracionPlataforma::class)->nombreInstitucion();
         $subtitulo = $institucion.' · '.$curso->nombre.($curso->codigo ? " ({$curso->codigo})" : '').' · Generado el '.now()->formatoFechaHora();
 
         $libro = new LibroXlsx("Libro de calificaciones — {$curso->nombre}");

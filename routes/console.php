@@ -17,3 +17,6 @@ Schedule::command('comunicados:publicar')->everyFiveMinutes();
 
 // ERS RF-84: avisa del contenido programado (módulos, lecciones, tareas, quizzes) al publicarse.
 Schedule::command('contenido:notificar-programado')->everyFiveMinutes();
+
+// Alerta proactiva del Supervisor: cursos por iniciar sin esquema de evaluación.
+Schedule::command('cursos:alertar-sin-esquema')->dailyAt('07:00');

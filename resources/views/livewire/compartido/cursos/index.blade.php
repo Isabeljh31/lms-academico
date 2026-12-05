@@ -44,8 +44,8 @@
 
         <x-gestion.alertas />
 
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:w-2/3">
-            <x-gestion.campo etiqueta="Buscar" nombre="busqueda">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <x-gestion.campo etiqueta="Buscar" nombre="busqueda" class="lg:col-span-2">
                 <x-gestion.control id="busqueda" type="search" wire:model.live.debounce.300ms="busqueda" placeholder="Nombre o código del curso" />
             </x-gestion.campo>
             <x-gestion.campo etiqueta="Estado" nombre="filtroEstado">
@@ -57,6 +57,34 @@
                     <option value="archivado">Archivados</option>
                 </x-gestion.control>
             </x-gestion.campo>
+            @if ($esAdminVista)
+                <x-gestion.campo etiqueta="Sede" nombre="filtroSede">
+                    <x-gestion.control tipo="select" id="filtroSede" wire:model.live="filtroSede">
+                        <option value="">Todas las sedes</option>
+                        @foreach ($opcionesSede as $id => $nombre)
+                            <option value="{{ $id }}">{{ $nombre }}</option>
+                        @endforeach
+                    </x-gestion.control>
+                </x-gestion.campo>
+                <x-gestion.campo etiqueta="Facultad" nombre="filtroFacultad">
+                    <x-gestion.control tipo="select" id="filtroFacultad" wire:model.live="filtroFacultad">
+                        <option value="">Todas las facultades</option>
+                        @foreach ($opcionesFacultad as $id => $nombre)
+                            <option value="{{ $id }}">{{ $nombre }}</option>
+                        @endforeach
+                    </x-gestion.control>
+                </x-gestion.campo>
+                @if (count($opcionesAnio) > 1)
+                    <x-gestion.campo etiqueta="Año" nombre="filtroAnio">
+                        <x-gestion.control tipo="select" id="filtroAnio" wire:model.live="filtroAnio">
+                            <option value="">Todos los años</option>
+                            @foreach ($opcionesAnio as $anio)
+                                <option value="{{ $anio }}">{{ $anio }}</option>
+                            @endforeach
+                        </x-gestion.control>
+                    </x-gestion.campo>
+                @endif
+            @endif
         </div>
         @endif
 

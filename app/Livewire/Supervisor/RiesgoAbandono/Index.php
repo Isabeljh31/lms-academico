@@ -3,12 +3,16 @@
 namespace App\Livewire\Supervisor\RiesgoAbandono;
 
 use App\Models\ConversacionBot;
+use App\Models\Facultad;
 use App\Models\Inscripcion;
 use App\Models\Mensaje;
+use App\Models\Sede;
 use App\Models\User;
 use App\Services\Asistencia\CalculadoraAsistencia;
 use App\Services\Evaluacion\CalculadoraNotas;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
@@ -24,19 +28,56 @@ class Index extends Component
 {
     public const ASISTENCIA_MINIMA = 50;
 
+    #[Url(as: 'sede', except: '')]
+    public string $filtroSede = '';
+
+    #[Url(as: 'facultad', except: '')]
+    public string $filtroFacultad = '';
+
+    #[Url(as: 'q', except: '')]
+    public string $busqueda = '';
+
     public function mount(): void
     {
         abort_unless(auth()->user()->hasRole('supervisor'), 403);
+    }
+
+    public function updatedFiltroSede(): void
+    {
+        $this->filtroFacultad = '';
+    }
+
+    /**
+     * Normaliza a minúsculas sin tildes para que la búsqueda no distinga
+     * mayúsculas ni acentos (ej. "matematicas" encuentra "Matemática").
+     */
+    private function normalizar(?string $valor): string
+    {
+        return Str::of((string) $valor)->ascii()->lower()->toString();
+    }
+
+    private function coincide(?string $campo, string $busqueda): bool
+    {
+        $campo = $this->normalizar($campo);
+
+        return $campo !== '' && (str_contains($campo, $busqueda) || str_contains($busqueda, $campo));
     }
 
     public function render(CalculadoraAsistencia $asistencia, CalculadoraNotas $notas)
     {
         $notaMinima = $notas->notaMinima();
 
+        $busqueda = $this->normalizar(trim($this->busqueda));
+
         $estudiantes = User::role('estudiante')
             ->where('activo', true)
+            ->when($this->filtroSede !== '', fn ($q) => $q->where('sede_id', (int) $this->filtroSede))
+            ->when($this->filtroFacultad !== '', fn ($q) => $q->where('facultad_id', (int) $this->filtroFacultad))
             ->with(['inscripciones' => fn ($q) => $q->where('estado', 'activo')->where('activo_local', true)->with('curso.esquemaEvaluacion.rubros')])
-            ->get();
+            ->get()
+            ->when($busqueda !== '', fn ($coll) => $coll->filter(fn (User $u) => $this->coincide($u->name, $busqueda)
+                || $this->coincide($u->codigo, $busqueda)
+            ));
 
         // Asistencia y rendimiento en lote por curso (unas pocas consultas por curso, no varias por estudiante y curso).
         $porcentajes = [];
@@ -99,6 +140,10 @@ class Index extends Component
             'promedioInscripciones' => $totalEstudiantes > 0 ? round($inscripcionesActivas / $totalEstudiantes, 1) : 0,
             'totalMensajes' => Mensaje::count(),
             'totalInteraccionesIA' => ConversacionBot::count(),
+            'opcionesSede' => Sede::where('activa', true)->orderBy('nombre')->pluck('nombre', 'id')->all(),
+            'opcionesFacultad' => Facultad::where('activa', true)
+                ->when($this->filtroSede !== '', fn ($q) => $q->where('sede_id', (int) $this->filtroSede))
+                ->orderBy('nombre')->pluck('nombre', 'id')->all(),
         ])->title('Riesgo de abandono — LearnUp');
     }
 }

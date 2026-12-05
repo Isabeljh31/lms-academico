@@ -21,6 +21,8 @@ class Comunicado extends Model
         'imagen',
         'prioridad',
         'destinatario',
+        'sede_id',
+        'facultad_id',
         'activo',
         'publicar_en',
         'notificado',
@@ -43,6 +45,16 @@ class Comunicado extends Model
     public function curso(): BelongsTo
     {
         return $this->belongsTo(Curso::class, 'curso_id');
+    }
+
+    public function sede(): BelongsTo
+    {
+        return $this->belongsTo(Sede::class);
+    }
+
+    public function facultad(): BelongsTo
+    {
+        return $this->belongsTo(Facultad::class);
     }
 
     /**
@@ -78,7 +90,10 @@ class Comunicado extends Model
             default => ['profesor', 'estudiante'],
         };
 
-        return User::role($roles)->where('activo', true)->get();
+        return User::role($roles)->where('activo', true)
+            ->when($this->sede_id, fn ($q) => $q->where('sede_id', $this->sede_id))
+            ->when($this->facultad_id, fn ($q) => $q->where('facultad_id', $this->facultad_id))
+            ->get();
     }
 
     public function scopeInstitucionales($query)
@@ -125,5 +140,25 @@ class Comunicado extends Model
         }
 
         return $query->where('destinatario', 'todos');
+    }
+
+    /**
+     * Comunicados visibles para un usuario: por su rol (scopeParaRol) y,
+     * además, por su sede y facultad si el comunicado las acota (null en el
+     * comunicado = para todos, sin importar la sede/facultad del usuario).
+     * El Supervisor siempre ve todo (su propia bandeja de gestión).
+     */
+    public function scopeParaUsuario($query, User $usuario)
+    {
+        $rol = $usuario->getRoleNames()->first() ?? '';
+        $query = $query->paraRol($rol);
+
+        if ($rol === 'supervisor') {
+            return $query;
+        }
+
+        return $query
+            ->where(fn ($q) => $q->whereNull('sede_id')->when($usuario->sede_id, fn ($q) => $q->orWhere('sede_id', $usuario->sede_id)))
+            ->where(fn ($q) => $q->whereNull('facultad_id')->when($usuario->facultad_id, fn ($q) => $q->orWhere('facultad_id', $usuario->facultad_id)));
     }
 }

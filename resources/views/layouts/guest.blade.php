@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'LearnUp') }}</title>
+        <title>{{ app(\App\Services\ConfiguracionPlataforma::class)->nombreInstitucion() }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -18,7 +18,7 @@
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-fondo">
             <a href="/" wire:navigate class="flex items-center gap-2">
                 <x-application-logo class="h-9 w-auto fill-current text-azul-oscuro" />
-                <span class="font-semibold text-lg text-texto">{{ config('app.name', 'LearnUp') }}</span>
+                <span class="font-semibold text-lg text-texto">{{ app(\App\Services\ConfiguracionPlataforma::class)->nombreInstitucion() }}</span>
             </a>
 
             <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white border border-celeste shadow-sm overflow-hidden sm:rounded-xl">

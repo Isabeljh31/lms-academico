@@ -9,7 +9,7 @@
     <div class="{{ $nuevoDiseno ? 'pb-8' : 'py-8' }}">
         <div @class([
             'mx-auto max-w-3xl space-y-5 px-4 sm:px-6 lg:px-10' => $nuevoDiseno,
-            'max-w-xl mx-auto sm:px-6 lg:px-8 space-y-5' => ! $nuevoDiseno,
+            'max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-5' => ! $nuevoDiseno,
         ])>
             <div @class([
                 'p-5 sm:p-7 rounded-[20px] bg-white shadow-[0_1px_2px_rgba(9,59,59,0.06),0_6px_20px_rgba(9,59,59,0.05)]' => $nuevoDiseno,

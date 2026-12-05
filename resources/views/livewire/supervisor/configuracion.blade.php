@@ -1,10 +1,12 @@
 <div class="pb-8 pt-4">
-    <div class="mx-auto max-w-3xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
 
         <x-gestion.encabezado titulo="Configuración general" icono="engranaje"
             descripcion="Parámetros que se aplican a toda la plataforma. Cada cambio queda registrado en la bitácora de auditoría." />
 
         <x-gestion.alertas />
+
+        <div class="mx-auto max-w-2xl space-y-6">
 
         <form wire:submit="guardar" class="space-y-6">
             <x-gestion.tarjeta titulo="Evaluación" descripcion="La nota final de un curso aprueba si es mayor o igual a este valor. Se aplica a todos los cursos.">
@@ -53,5 +55,6 @@
                 </button>
             </div>
         </x-gestion.tarjeta>
+        </div>
     </div>
 </div>

@@ -4,14 +4,14 @@
         : ['color' => 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300', 'label' => 'Desactivado'];
 @endphp
 <div class="pb-8 pt-4">
-    <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
 
         <x-gestion.alertas />
 
         <x-gestion.tarjeta>
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div class="flex items-start gap-4">
-                    <img src="{{ $profesor->fotoUrl('3C7A75') }}" alt=""
+                    <img src="{{ $profesor->fotoUrl('2E3A6E') }}" alt=""
                         class="h-16 w-16 shrink-0 rounded-full border-2 border-arena-medio object-cover">
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">

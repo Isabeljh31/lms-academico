@@ -1,5 +1,5 @@
 <div class="pb-8 pt-4">
-    <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
 
         <x-gestion.encabezado :volver="route('cursos.show', $curso)" titulo="Esquema de evaluación" icono="grafico" :descripcion="$curso->nombre">
             <x-gestion.boton variante="secundario" icono="lista" :href="route('cursos.libro-calificaciones', $curso)">Libro de calificaciones</x-gestion.boton>
@@ -10,7 +10,7 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <x-gestion.indicador etiqueta="Suma de pesos" :valor="number_format($this->sumaPesos, 2).' %'" icono="grafico" :tono="$pesosOk ? 'exito' : 'alerta'"
                 :detalle="$pesosOk ? 'Correcto: suma 100 %' : $this->mensajeSuma()" />
-            <x-gestion.indicador etiqueta="Nota mínima aprobatoria" :valor="$notaMinima.' / 20'" icono="escudo" tono="cafe" detalle="Configuración general de la plataforma" />
+            <x-gestion.indicador etiqueta="Nota mínima aprobatoria" :valor="$notaMinima.' / 20'" icono="escudo" tono="mostaza" detalle="Configuración general de la plataforma" />
             <x-gestion.indicador etiqueta="Notas registradas" :valor="$notasRegistradas" icono="lista" :detalle="$totalEstudiantes.' estudiantes matriculados'" />
         </div>
 

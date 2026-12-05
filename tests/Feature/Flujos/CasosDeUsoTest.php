@@ -10,6 +10,7 @@ use App\Livewire\Compartido\Grupos\Index as GruposIndex;
 use App\Livewire\Compartido\Mensajeria\Bandeja;
 use App\Livewire\Compartido\Quizzes\Formulario as QuizFormulario;
 use App\Livewire\Compartido\Quizzes\Resolver;
+use App\Livewire\Compartido\Reportes\Dashboard;
 use App\Livewire\Compartido\Tareas\Detalle;
 use App\Livewire\Supervisor\Comunicados\Index as Comunicados;
 use App\Livewire\Supervisor\Estudiantes\ImportarCSV;
@@ -159,6 +160,26 @@ class CasosDeUsoTest extends TestCase
         $this->assertNotContains($escenario['estudiante']->id, $bajo);
         // El otro tiene buena nota pero dos tareas vencidas sin entregar.
         $this->assertContains($atrasado->id, $bajo);
+    }
+
+    // RF-89: la lista de "Estudiantes con bajo rendimiento" de Reportes se puede filtrar por nombre o código.
+    public function test_la_busqueda_de_bajo_rendimiento_filtra_por_nombre_o_codigo(): void
+    {
+        $escenario = $this->escenario();
+        $atrasado = $this->usuarioConRol(Rol::Estudiante->value, ['name' => 'Carla Atrasada', 'codigo' => 'EST-900']);
+        $this->matricular($atrasado, $escenario['curso']);
+        $otroAtrasado = $this->usuarioConRol(Rol::Estudiante->value, ['name' => 'Luis Rezagado', 'codigo' => 'EST-901']);
+        $this->matricular($otroAtrasado, $escenario['curso']);
+        foreach (range(1, 2) as $i) {
+            Tarea::factory()->create(['curso_id' => $escenario['curso']->id, 'modulo_id' => $escenario['modulo']->id, 'fecha_entrega' => now()->subDays($i)]);
+        }
+
+        Livewire::actingAs($escenario['profesor'])->test(Dashboard::class)
+            ->assertSee('Carla Atrasada')->assertSee('Luis Rezagado')
+            ->set('busqueda', 'carla')
+            ->assertSee('Carla Atrasada')->assertDontSee('Luis Rezagado')
+            ->set('busqueda', 'EST-901')
+            ->assertSee('Luis Rezagado')->assertDontSee('Carla Atrasada');
     }
 
     // RF-67: condiciones de completitud definidas por el Profesor.

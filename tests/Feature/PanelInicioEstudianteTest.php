@@ -43,10 +43,9 @@ class PanelInicioEstudianteTest extends TestCase
             ->assertSeeLivewire('estudiante.panel-inicio');
     }
 
-    public function test_profesor_y_administrador_siguen_viendo_el_panel_anterior_sin_cambios(): void
+    public function test_profesor_sigue_viendo_el_panel_anterior_sin_cambios(): void
     {
         $profesor = User::factory()->create()->assignRole(Rol::Profesor->value);
-        $admin = User::factory()->create()->assignRole(Rol::Supervisor->value);
 
         $this->actingAs($profesor)
             ->get(route('dashboard'))
@@ -55,12 +54,21 @@ class PanelInicioEstudianteTest extends TestCase
             // El saludo lleva el nombre en cursiva (<span>Hola</span>, <em>…</em>): se mira el texto visible.
             ->assertSeeText('Hola,')
             ->assertSee('Rol:');
+    }
 
+    public function test_el_administrador_ve_el_dashboard_institucional_como_panel_de_inicio(): void
+    {
+        $admin = User::factory()->create()->assignRole(Rol::Supervisor->value);
+
+        // El Dashboard institucional es ahora también el panel de inicio del
+        // Supervisor (/dashboard): ya no tiene un saludo "Hola," aparte.
         $this->actingAs($admin)
             ->get(route('dashboard'))
             ->assertOk()
             ->assertDontSeeLivewire('estudiante.panel-inicio')
-            ->assertSee('Hola,');
+            ->assertDontSee('Hola,')
+            ->assertSee('Dashboard')
+            ->assertSee('Nuevos estudiantes');
     }
 
     public function test_no_estudiante_no_puede_montar_el_panel_de_inicio_directamente(): void

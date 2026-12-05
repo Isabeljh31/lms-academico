@@ -75,6 +75,12 @@ class ConfiguracionPlataforma
         return (float) $this->obtener('nota_minima_aprobatoria');
     }
 
+    /** ERS RF-108: nombre de la institución, mostrado en portada, menús y documentos generados. */
+    public function nombreInstitucion(): string
+    {
+        return (string) $this->obtener('nombre_institucion');
+    }
+
     /** ERS RF-108: zona horaria en la que opera toda la plataforma. */
     public function zonaHoraria(): string
     {

@@ -45,7 +45,7 @@
     $avatarFallbackColor = $esAdmin ? '2E3A6E' : '2F5A78';
 
     $menu = [
-        ['ruta' => 'dashboard', 'etiqueta' => 'Panel', 'icono' => 'inicio', 'visible' => true],
+        ['ruta' => 'dashboard', 'etiqueta' => 'Dashboard', 'icono' => 'inicio', 'visible' => true],
         ['ruta' => 'cursos.index', 'etiqueta' => 'Cursos', 'icono' => 'libro', 'visible' => true],
         ['ruta' => 'mensajeria.selector', 'etiqueta' => 'Mensajería', 'icono' => 'usuarios', 'visible' => $rol !== 'supervisor'],
         ['ruta' => 'profesor.por-calificar', 'etiqueta' => 'Por Calificar', 'icono' => 'tarea', 'visible' => $rol === 'profesor'],
@@ -55,7 +55,6 @@
         // Rutas de José (sin renombrar, para no tocar su funcionalidad): reprogramación de clases y sedes/salones/facultades.
         ['ruta' => 'admin.solicitudes-cambio-clase.index', 'etiqueta' => 'Reprogramaciones', 'icono' => 'calendario', 'visible' => $rol === 'supervisor', 'seccion' => 'Operación'],
         ['ruta' => 'admin.sedes-salones.index', 'etiqueta' => 'Sedes, salones y facultades', 'icono' => 'base-datos', 'visible' => $rol === 'supervisor', 'seccion' => 'Operación'],
-        ['ruta' => 'supervisor.dashboard-institucional', 'etiqueta' => 'Dashboard institucional', 'icono' => 'grafico', 'visible' => $rol === 'supervisor', 'seccion' => 'Plataforma'],
         ['ruta' => 'supervisor.riesgo-abandono', 'etiqueta' => 'Riesgo de abandono', 'icono' => 'alerta', 'visible' => $rol === 'supervisor', 'seccion' => 'Plataforma'],
         ['ruta' => 'supervisor.integraciones', 'etiqueta' => 'Integración API', 'icono' => 'enlace', 'visible' => $rol === 'supervisor', 'seccion' => 'Plataforma'],
         ['ruta' => 'supervisor.configuracion', 'etiqueta' => 'Configuración', 'icono' => 'engranaje', 'visible' => $rol === 'supervisor', 'seccion' => 'Plataforma'],
@@ -93,20 +92,23 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="lg:overflow-hidden">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'LearnUp') }}</title>
+        <title>{{ app(\App\Services\ConfiguracionPlataforma::class)->nombreInstitucion() }}</title>
 
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600{{ $esAdmin ? '|plus-jakarta-sans:400,500,600,700,800|jetbrains-mono:400,500' : '' }}&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="{{ $esAdmin ? 'tema-supervisor ' : '' }}font-sans antialiased {{ $cromaBody }}">
+    {{-- lg:overflow-hidden: en escritorio solo <main> debe hacer scroll (ver arriba); sin esto, algunas
+         pantallas con contenido alto dejan un remanente de scroll fantasma a nivel de documento que
+         desplaza toda la página (barra lateral incluida) y se ve como una segunda barra de scroll. --}}
+    <body class="{{ $esAdmin ? 'tema-supervisor ' : '' }}font-sans antialiased {{ $cromaBody }} lg:overflow-hidden">
         <div x-data="{ sidebarAbierto: false }" class="lg:flex lg:h-screen lg:overflow-hidden">
             <div x-show="sidebarAbierto" x-cloak @click="sidebarAbierto = false"
                 class="fixed inset-0 z-30 bg-stone-900/50 lg:hidden"></div>
@@ -118,7 +120,7 @@
                 <div class="flex items-center gap-2 px-6 {{ $esAdmin ? 'h-20' : 'h-16' }} border-b {{ $cromaBorde }}">
                     <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center gap-2">
                         <x-application-logo class="h-8 w-auto fill-current {{ $cromaLogo }}" />
-                        <span class="font-semibold {{ $cromaTitulo }}">{{ config('app.name') }}</span>
+                        <span class="font-semibold {{ $cromaTitulo }}">{{ app(\App\Services\ConfiguracionPlataforma::class)->nombreInstitucion() }}</span>
                     </a>
                 </div>
 
@@ -148,11 +150,14 @@
                 </div>
             </aside>
 
-            <div class="flex-1 flex flex-col min-w-0 lg:overflow-y-auto">
+            <div class="flex-1 flex flex-col min-w-0 lg:overflow-hidden">
                 {{-- shrink-0: sin esto, en páginas cuyo contenido es más alto que
                      la pantalla, flexbox encoge esta barra junto con el resto en
                      vez de dejarla fija en 64px y hacer scroll solo en <main>. --}}
-                <header class="sticky top-0 z-20 flex {{ $esAdmin ? 'h-20' : 'h-16' }} shrink-0 items-center gap-4 border-b {{ $cromaBorde }} {{ $cromaSuperficie }} px-4 sm:px-6">
+                {{-- lg:static: en escritorio <main> ya tiene su propio scroll (ver arriba), así que esta
+                     barra no necesita "sticky" ahí; dejarlo activo igual provoca que el navegador reserve
+                     scroll extra en el documento cuando el contenido de <main> es más alto que la pantalla. --}}
+                <header class="sticky top-0 lg:static z-20 flex {{ $esAdmin ? 'h-20' : 'h-16' }} shrink-0 items-center gap-4 border-b {{ $cromaBorde }} {{ $cromaSuperficie }} px-4 sm:px-6">
                     <button @click="sidebarAbierto = true" class="lg:hidden {{ $cromaIconoMenu }}">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -191,13 +196,15 @@
                         </x-slot>
 
                         <x-slot name="content">
-                            <x-dropdown-link :href="route('profile')" wire:navigate>
+                            <x-dropdown-link :href="route('profile')" wire:navigate class="flex items-center gap-2">
+                                <x-icono nombre="persona" class="h-[18px] w-[18px] shrink-0" />
                                 {{ __('Perfil') }}
                             </x-dropdown-link>
 
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <x-dropdown-link href="#" onclick="event.preventDefault(); this.closest('form').submit();">
+                                <x-dropdown-link href="#" onclick="event.preventDefault(); this.closest('form').submit();" class="flex items-center gap-2 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40">
+                                    <x-icono nombre="flecha-derecha" class="h-[18px] w-[18px] shrink-0" />
                                     {{ __('Cerrar sesión') }}
                                 </x-dropdown-link>
                             </form>
@@ -205,7 +212,7 @@
                     </x-dropdown>
                 </header>
 
-                <main class="flex-1">
+                <main class="flex-1 lg:overflow-y-auto">
                     {{ $slot }}
                 </main>
             </div>

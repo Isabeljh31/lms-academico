@@ -28,7 +28,7 @@ class Show extends Component
             Gate::authorize('ver', $comunicado->curso);
         } elseif (! $usuario->hasRole('supervisor')) {
             abort_unless(
-                $comunicado->estaPublicado() && Comunicado::query()->paraRol($usuario->getRoleNames()->first())->whereKey($comunicado->id)->exists(),
+                $comunicado->estaPublicado() && Comunicado::query()->paraUsuario($usuario)->whereKey($comunicado->id)->exists(),
                 404
             );
         }

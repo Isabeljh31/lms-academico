@@ -11,7 +11,7 @@
 @endphp
 
 <div class="pb-8 pt-4">
-    <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[1560px] space-y-6 px-4 sm:px-6 lg:px-10">
 
         <x-gestion.encabezado titulo="Bitácora de auditoría" icono="escudo"
             descripcion="Registro inmutable de cambios de notas y acciones administrativas. Solo lectura y solo para el Supervisor.">

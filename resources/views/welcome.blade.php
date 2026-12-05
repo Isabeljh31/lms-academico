@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>{{ config('app.name', 'LearnUp') }}</title>
+        <title>{{ app(\App\Services\ConfiguracionPlataforma::class)->nombreInstitucion() }}</title>
 
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|fraunces:600,600i&display=swap" rel="stylesheet" />
@@ -55,7 +55,7 @@
                 <div style="max-width: 1360px; margin: 0 auto; box-sizing: border-box; min-height: 80px; padding: 8px clamp(20px, 4vw, 48px); display: flex; align-items: center; justify-content: space-between; gap: 16px">
                     <a href="/" wire:navigate style="display: flex; align-items: center; gap: 12px">
                         <x-application-logo class="h-9 w-auto fill-current" style="color: var(--p800)" />
-                        <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--p800)">{{ config('app.name', 'LearnUp') }}</span>
+                        <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--p800)">{{ app(\App\Services\ConfiguracionPlataforma::class)->nombreInstitucion() }}</span>
                     </a>
 
                     @if (Route::has('login'))
@@ -151,7 +151,7 @@
 
             {{-- Pie de página --}}
             <footer style="margin-top: auto; border-top: 1px solid var(--sec2); padding: 32px clamp(20px, 4vw, 48px); text-align: center; font-size: 14px; color: #6B7773">
-                &copy; {{ now()->year }} {{ config('app.name', 'LearnUp') }}. Todos los derechos reservados.
+                &copy; {{ now()->year }} {{ app(\App\Services\ConfiguracionPlataforma::class)->nombreInstitucion() }}. Todos los derechos reservados.
             </footer>
         </div>
 
